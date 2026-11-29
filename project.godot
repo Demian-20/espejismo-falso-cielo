@@ -13,7 +13,11 @@ config_version=5
 config/name="Espejismo: Falso cielo"
 run/main_scene="res://scenes/ui/menu_principal.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.0784, 0.0706, 0.1216, 1)
+boot_splash/image="res://assets/carga.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
+config/icon="res://icon.png"
 
 [autoload]
 
