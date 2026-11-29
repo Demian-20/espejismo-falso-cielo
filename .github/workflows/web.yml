@@ -84,6 +84,9 @@ jobs:
         run: godot --headless --import || true
 
       - name: Exportar para Windows
+        # rcedit corre con wine, y wine no acepta el HOME del contenedor (es de otro usuario).
+        env:
+          WINEPREFIX: /tmp/wine
         run: |
           mkdir -p build/windows
           godot --headless --export-release "Windows Desktop" build/windows/Espejismo.exe
