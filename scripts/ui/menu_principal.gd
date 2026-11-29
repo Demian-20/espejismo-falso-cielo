@@ -27,7 +27,7 @@ var _saliendo: bool = false
 func _ready() -> void:
 	get_tree().paused = false
 	HUD.salir_del_juego()
-	Audio.musica("plaza_tarde")
+	Audio.musica("menu")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_armar_fondo()
 	_armar_principal()
