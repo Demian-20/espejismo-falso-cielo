@@ -109,6 +109,7 @@ func _encuentro() -> void:
 	_inicio_persecucion_jugador = jugador.global_position
 	_inicio_persecucion_narco = narco.global_position
 	GameState.etapa_prologo = GameState.Etapa.PERSECUCION
+	Audio.musica("tension")
 	jugador.activar_modo_huida(true)
 	jugador.puede_moverse = true
 	fase = Fase.PERSECUCION
@@ -175,7 +176,9 @@ func _iniciar_solo() -> void:
 	_voltear_jugador("arriba")
 	_limitar_camara(true)
 	GameState.etapa_prologo = GameState.Etapa.NOCHE
-	GameState.guardar_punto_control(jugador.global_position)
+	# No se guarda punto de control aquí: el de antes de Don Chente es el que vale para el
+	# Reintentar, así se puede cambiar la decisión (#59).
+	Audio.musica("plaza_noche")
 	fase = Fase.ENTRANDO
 	entrada.activo = false
 	_velo.color.a = 1.0
@@ -189,6 +192,10 @@ func _al_acorralar() -> void:
 		jugador.puede_moverse = false
 		_voltear_jugador_hacia(narco.global_position)
 	mateo_acorralado.emit()
+	# Si Mateo todavía está diciendo "¡Está cerrada!", se espera a que termine: dos diálogos
+	# encimados dejaban el desenlace esperando para siempre (#59).
+	while HUD.esta_en_dialogo():
+		await get_tree().process_frame
 	await _desenlace_prologo()
 
 
@@ -251,6 +258,10 @@ func _desenlace_prologo() -> void:
 			sprite_chente.queue_free()
 		HUD.mostrar_marcador(false)
 		await _mostrar_fin_prologo()
+		# Después de "FIN DEL PRÓLOGO" se muestran los resultados (puntaje y rango) para
+		# que haya forma de seguir y regresar al menú (#59).
+		await get_tree().create_timer(2.5).timeout
+		HUD.mostrar_resultados()
 	else:
 		await HUD.dialogo([
 			HUD.linea("Narco", "Hasta aquí llegaste, morro. Nadie te mandó a meterte donde no te llaman.", RETRATO_NARCO_ENOJADO, VOZ_NARCO),
@@ -258,7 +269,7 @@ func _desenlace_prologo() -> void:
 		])
 		await _fundido(1.0, 0.25)
 		HUD.game_over.mensaje = "El narco te acorraló en el callejón sin escapatoria."
-		GameState.perder_todas_vidas()
+		GameState.perder_todas_las_vidas()
 
 
 func _mostrar_don_chente_oscuro(pos: Vector2) -> AnimatedSprite2D:
@@ -358,7 +369,8 @@ func _aviso_temporal(texto: String, segundos: float) -> void:
 
 func _crear_velo() -> void:
 	var capa := CanvasLayer.new()
-	capa.layer = 0
+	# Encima del mundo y de las ilustraciones (capa 0), debajo del Game Over (20) y la pausa (15).
+	capa.layer = 10
 	add_child(capa)
 	_velo = ColorRect.new()
 	_velo.color = Color(0, 0, 0, 0)

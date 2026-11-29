@@ -10,6 +10,8 @@ const RETRATO_MATEO_SONRIENDO := "res://assets/retratos/mateo_sonriendo.png"
 const VOZ_CHENTE := 0.85
 const VOZ_MATEO := 0.98
 const ESCENA_TRANSICION := "res://scenes/nivel/transicion_callejon.tscn"
+## Dónde reaparece Mateo al Reintentar: en la banqueta, justo antes de la cinemática (#59).
+const REAPARICION := Vector2(58, 106)
 
 var _cinematica_iniciada: bool = false
 
@@ -71,8 +73,9 @@ func _reproducir_cinematica(jugador: Personaje) -> void:
 		HUD._bloquear(false)
 		return
 
-	# 2. Diálogo y decisión con Don Chente
-	await interactuar()
+	# 2. Punto de control para el Reintentar, y diálogo y decisión con Don Chente
+	GameState.guardar_punto_control(global_position + REAPARICION)
+	await _dialogo_decision()
 
 	# 3. Mateo comenta que ya está anocheciendo
 	await HUD.dialogo([
@@ -119,7 +122,17 @@ func _fundido_a_negro() -> void:
 	await tween.finished
 
 
+## Con E (antes de llegar a la banqueta) también empieza la cinemática, para que la
+## decisión de los $20 se tome una sola vez (#59).
 func interactuar() -> void:
+	if _cinematica_iniciada:
+		return
+	_cinematica_iniciada = true
+	var jugador := get_tree().current_scene.get_node_or_null("Jugador") as Personaje
+	await _reproducir_cinematica(jugador)
+
+
+func _dialogo_decision() -> void:
 	GameState.hablar_con_npc(id_npc)
 
 	await HUD.dialogo([
@@ -130,6 +143,8 @@ func interactuar() -> void:
 		HUD.linea("Don Chente", "Pero el hambre pega igualito que ayer. ¿No te sobrarán veinte pesitos pa' un bote de agua?", RETRATO_CHENTE_TRISTE, VOZ_CHENTE),
 		["Darle los $20", "No darle nada"]
 	)
+	if opcion < 0:
+		return
 
 	if opcion == 0:
 		if GameState.ayudar_a_chente():

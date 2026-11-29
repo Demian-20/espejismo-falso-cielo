@@ -39,8 +39,8 @@ const PUNTOS_ESCAPAR_NARCO: int = 300
 const PUNTOS_PISTA: int = 75
 ## Pistas opcionales escondidas en la plaza.
 const TOTAL_PISTAS: int = 3
-## Personas de la plaza con las que se puede hablar (Don Chente, Doña Carmen, Cárdenas y 3 civiles).
-const TOTAL_NPCS: int = 6
+## Personas de la plaza con las que se puede hablar (Don Chente, Doña Carmen y Cárdenas).
+const TOTAL_NPCS: int = 3
 
 ## Lo que Mateo le da a Don Chente.
 const DINERO_PARA_CHENTE: int = 20
@@ -166,7 +166,20 @@ func guardar_punto_control(posicion_jugador: Vector2 = Vector2.ZERO) -> void:
 		"etapa_prologo": etapa_prologo,
 		"npcs_hablados": _npcs_hablados.duplicate(),
 		"posicion": posicion_jugador,
+		"escena": _escena_actual(),
 	}
+
+
+## Escena donde se guardó el punto de control ("" si no hay). El Reintentar regresa a
+## ella aunque ahora se esté en otra, por ejemplo del callejón a la plaza (#59).
+func escena_punto_control() -> String:
+	return str(_punto_control.get("escena", ""))
+
+
+func _escena_actual() -> String:
+	if get_tree() == null or get_tree().current_scene == null:
+		return ""
+	return get_tree().current_scene.scene_file_path
 
 
 func hay_punto_control() -> bool:
@@ -289,6 +302,8 @@ func cargar_partida() -> String:
 	if posicion != Vector2.ZERO:
 		_posicion_pendiente = posicion
 	guardar_punto_control(posicion)
+	# Al cargar se está en el menú: el punto de control es la escena de la partida guardada.
+	_punto_control["escena"] = str(datos.get("escena", ""))
 	return str(datos.get("escena", ""))
 
 
