@@ -1,5 +1,7 @@
 # Espejismo: Falso Cielo
 
+![Espejismo: Falso Cielo](docs/img/portada.jpg)
+
 Thriller narrativo top-down 2D ambientado en una versión contemporánea de Hermosillo, Sonora. Mateo Tánori, un joven común sin entrenamiento especial, investiga los expedientes que el gobierno oculta tras el discurso del "Falso Cielo". Para avanzar, recolecta evidencias, corrobora testimonios y evade patrullas sin usar armas. Sus decisiones morales cambian el final.
 
 Proyecto de equipo de la materia **Creación de Videojuegos**, Universidad Tecnológica de Hermosillo (UTH).
