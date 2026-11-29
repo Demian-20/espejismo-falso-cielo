@@ -1,19 +1,22 @@
-# Exporta el juego para web con Godot 4.3 y lo publica en GitHub Pages (issue #14).
+# Exporta el juego con Godot 4.3 para web (issue #14) y para Windows (issue #61).
 #
-# - En cada PR hacia dev o main: solo exporta, para comprobar que la build no se rompe.
-# - En cada push a main (las entregas): exporta y publica en la rama gh-pages.
+# - En cada PR hacia dev o main: solo exporta, para comprobar que las builds no se rompen.
+# - En cada push a main (las entregas): exporta y publica la web en la rama gh-pages.
+# - Al publicar un release (tag v*): adjunta Espejismo-Windows.zip al release.
 # - También se puede correr a mano desde la pestaña Actions (Run workflow).
 #
 # La build usa la plantilla web sin hilos (thread_support=false), porque GitHub Pages
 # no manda los encabezados COOP/COEP y con hilos el juego se queda en pantalla negra.
 
-name: Exportar web
+name: Exportar juego
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [dev, main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -58,6 +61,58 @@ jobs:
         with:
           name: espejismo-web
           path: build/web
+
+  exportar-windows:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar las plantillas y la configuración del editor
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/ ~/.config/
+          if [ "$HOME" != "/root" ]; then
+            mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/
+            # La imagen trae rcedit y wine configurados ahí; sirven para ponerle el ícono al .exe.
+            if [ -d /root/.config/godot ]; then cp -r /root/.config/godot ~/.config/; fi
+          fi
+          ls ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+
+      - name: Importar recursos
+        run: godot --headless --import || true
+
+      - name: Exportar para Windows
+        run: |
+          mkdir -p build/windows
+          godot --headless --export-release "Windows Desktop" build/windows/Espejismo.exe
+          test -f build/windows/Espejismo.exe
+          ls -la build/windows
+
+      - name: Guardar la build
+        uses: actions/upload-artifact@v4
+        with:
+          name: espejismo-windows
+          path: build/windows
+
+  adjuntar-release:
+    needs: [exportar, exportar-windows]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar la build de Windows
+        uses: actions/download-artifact@v4
+        with:
+          name: espejismo-windows
+          path: Espejismo
+
+      - name: Comprimir y adjuntar al release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -r Espejismo-Windows.zip Espejismo
+          gh release upload "${{ github.event.release.tag_name }}" Espejismo-Windows.zip --clobber --repo "${{ github.repository }}"
 
   publicar:
     needs: exportar
