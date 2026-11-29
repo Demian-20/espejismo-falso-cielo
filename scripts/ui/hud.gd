@@ -151,8 +151,13 @@ func reintentar() -> void:
 	game_over.visible = false
 	reiniciar_interfaz()
 	get_tree().paused = false
+	var escena := GameState.escena_punto_control()
 	GameState.cargar_punto_control()
-	get_tree().reload_current_scene()
+	var actual := get_tree().current_scene
+	if escena != "" and actual != null and escena != actual.scene_file_path:
+		get_tree().change_scene_to_file(escena)
+	else:
+		get_tree().reload_current_scene()
 
 
 ## Regresa al menú principal (desde la pausa o el Game Over).
