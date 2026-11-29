@@ -29,6 +29,8 @@ script = ExtResource("2_pista")
 evidencia = "Volante del callejón"
 textura = ExtResource("3_volante")
 pensamiento = "Un volante de \"SE BUSCA\" pegado en la banca... es el mismo muchacho de la ficha. Dice que lo vieron por última vez cerca del callejón de atrás."
+requiere_evidencia = "Ficha de Búsqueda de Doña Carmen"
+pensamiento_alterno = "Un volante de \"SE BUSCA\" pegado en la banca. Alguien está buscando a este muchacho... dice que lo vieron por última vez cerca del callejón de atrás."
 
 [node name="Nota" type="Node2D" parent="Pistas"]
 position = Vector2(2140, 1300)
