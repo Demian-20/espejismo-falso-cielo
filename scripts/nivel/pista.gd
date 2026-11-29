@@ -10,6 +10,10 @@ const VOZ_MATEO := 0.98
 @export var evidencia: String = ""
 @export var textura: Texture2D
 @export_multiline var pensamiento: String = ""
+## Si Mateo todavía no tiene esta evidencia, dice `pensamiento_alterno` en lugar de
+## `pensamiento`. Sirve para no mencionar algo que aún no conoce (#55).
+@export var requiere_evidencia: String = ""
+@export_multiline var pensamiento_alterno: String = ""
 
 var _sprite: Sprite2D
 var _destello: Sprite2D
@@ -42,7 +46,10 @@ func _ready() -> void:
 ## La llama el jugador al presionar E.
 func interactuar() -> void:
 	_zona.activo = false
-	await HUD.dialogo([HUD.linea("Mateo", pensamiento, RETRATO_MATEO, VOZ_MATEO)])
+	var texto := pensamiento
+	if requiere_evidencia != "" and pensamiento_alterno != "" and not GameState.tiene_evidencia(requiere_evidencia):
+		texto = pensamiento_alterno
+	await HUD.dialogo([HUD.linea("Mateo", texto, RETRATO_MATEO, VOZ_MATEO)])
 	if GameState.agregar_evidencia(evidencia):
 		GameState.agregar_puntos(GameState.PUNTOS_PISTA)
 		HUD.notificar("Pista encontrada: %s (+%d)" % [evidencia, GameState.PUNTOS_PISTA])
