@@ -192,3 +192,67 @@ guardar('tension', bucle(latido + cuerdas + 0.3 * viento), -7, 'ambiente')
 
 motor = lowpass(tono(32 + 1.5 * np.sin(2 * np.pi * 0.4 * T), L + 1, 'saw') + 0.4 * ruido(L + 1), 350) * (0.8 + 0.2 * np.sin(2 * np.pi * 9.6 * T))
 guardar('motor_ralenti', bucle(motor), -12, 'ambiente')
+
+
+# ---------------- tema del menú (#54) ----------------
+# Guitarra punteada (Karplus-Strong) en arpegios, con progresión andaluza en La menor
+# (Am - G - F - E) a 72 BPM, bajo, un pad suave y viento del desierto. Dura 4 compases
+# (unos 13.3 s) y se repite sin corte.
+
+def cuerda(f, seg, brillo=0.5, caida=0.996):
+    """Nota de guitarra con el algoritmo de Karplus-Strong."""
+    n = int(SR * seg)
+    periodo = max(2, int(SR / f))
+    buf = rng.uniform(-1, 1, periodo) * 0.5
+    buf = lowpass(buf, 2000 + 4000 * brillo)
+    y = np.empty(n)
+    for i in range(n):
+        j = i % periodo
+        y[i] = buf[j]
+        buf[j] = caida * 0.5 * (buf[j] + buf[(j + 1) % periodo])
+    return y * env(n, 0.002, seg * 0.45)
+
+
+def nota(nombre):
+    """'A3' -> frecuencia en Hz."""
+    orden = {'C': -9, 'D': -7, 'E': -5, 'F': -4, 'G': -2, 'A': 0, 'B': 2}
+    semis = orden[nombre[0]] + (1 if '#' in nombre else 0)
+    octava = int(nombre[-1])
+    return 440.0 * 2 ** ((semis + 12 * (octava - 4)) / 12)
+
+
+TIEMPO = 60.0 / 72.0
+COMPAS = 4 * TIEMPO
+L_MENU = 4 * COMPAS
+acordes = [
+    ('A2', ['A3', 'E4', 'A4', 'C5', 'E5', 'C5', 'A4', 'E4']),
+    ('G2', ['G3', 'D4', 'G4', 'B4', 'D5', 'B4', 'G4', 'D4']),
+    ('F2', ['F3', 'C4', 'F4', 'A4', 'C5', 'A4', 'F4', 'C4']),
+    ('E2', ['E3', 'B3', 'E4', 'G#4', 'B4', 'G#4', 'E4', 'B3']),
+]
+total = int(SR * (L_MENU + 1.0))
+guitarra = np.zeros(total)
+bajo = np.zeros(total)
+pad = np.zeros(total)
+for k, (raiz, arpegio) in enumerate(acordes):
+    inicio = k * COMPAS
+    for i, n in enumerate(arpegio):
+        p = int(SR * (inicio + i * TIEMPO / 2))
+        s = cuerda(nota(n), 1.6, brillo=0.45 if i % 2 else 0.6) * (0.9 if i == 0 else 0.6)
+        fin = min(total, p + len(s))
+        guitarra[p:fin] += s[:fin - p]
+    for b in (0, 2):
+        p = int(SR * (inicio + b * TIEMPO))
+        s = cuerda(nota(raiz), 2.2, brillo=0.2, caida=0.998) * 0.9
+        fin = min(total, p + len(s))
+        bajo[p:fin] += s[:fin - p]
+    m = int(SR * COMPAS)
+    p = int(SR * inicio)
+    notas_pad = [nota(arpegio[0]) / 2, nota(arpegio[1]) / 2, nota(arpegio[3]) / 2]
+    acorde = sum(tono(f, COMPAS, 'tri') for f in notas_pad) * 0.06
+    acorde *= np.minimum(1, np.minimum(np.arange(m) / (SR * 0.6), (m - np.arange(m)) / (SR * 0.6)))
+    pad[p:p + m] += acorde[:max(0, min(m, total - p))]
+T_MENU = t(L_MENU + 1.0)
+viento_menu = lowpass(lowpass(ruido(L_MENU + 1.0), 400), 400) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * T_MENU) ** 2) * 0.5
+mezcla = lowpass(guitarra, 5000) * 0.8 + lowpass(bajo, 600) * 0.7 + lowpass(pad, 900) + viento_menu
+guardar('menu', bucle(mezcla, cruce=1.0), -8, 'ambiente')
