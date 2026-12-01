@@ -16,6 +16,8 @@ const RETRATO_CHENTE_HIBRIDO_SONRIENDO := "res://assets/retratos/don_chente_hibr
 const IMG_SOMBRA_NARCO := preload("res://assets/intro/sombra_narco.jpg")
 const IMG_NARCO_DESAPARECE := preload("res://assets/intro/narco_desaparece.jpg")
 const ESCENA_JUGADOR := preload("res://scenes/jugador.tscn")
+## Primera escena del Acto 1; se llega desde los resultados del prólogo (#80).
+const ESCENA_ACTO_1 := "res://scenes/nivel/acto_1_mananera.tscn"
 const VOZ_CHENTE := 0.85
 const VOZ_MATEO := 0.98
 const VOZ_NARCO := 0.7
@@ -265,7 +267,7 @@ func _desenlace_prologo() -> void:
 		# Después de "FIN DEL PRÓLOGO" se muestran los resultados (puntaje y rango) para
 		# que haya forma de seguir y regresar al menú (#59).
 		await get_tree().create_timer(2.5).timeout
-		HUD.mostrar_resultados()
+		HUD.mostrar_resultados(ESCENA_ACTO_1, "Continuar al Acto 1")
 	else:
 		await HUD.dialogo([
 			HUD.linea("Narco", "Hasta aquí llegaste, morro. Nadie te mandó a meterte donde no te llaman.", RETRATO_NARCO_ENOJADO, VOZ_NARCO),
@@ -297,8 +299,6 @@ func _mostrar_fin_prologo() -> void:
 	var capa := CanvasLayer.new()
 	capa.layer = 50
 	add_child(capa)
-	await get_tree().create_timer(1.5).timeout
-	get_tree().change_scene_to_file("res://scenes/nivel/acto1_mananera.tscn")
 
 	var fondo := ColorRect.new()
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
