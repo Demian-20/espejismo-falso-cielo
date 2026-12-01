@@ -297,6 +297,8 @@ func _mostrar_fin_prologo() -> void:
 	var capa := CanvasLayer.new()
 	capa.layer = 50
 	add_child(capa)
+	await get_tree().create_timer(1.5).timeout
+	get_tree().change_scene_to_file("res://scenes/nivel/acto1_mananera.tscn")
 
 	var fondo := ColorRect.new()
 	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
