@@ -256,3 +256,27 @@ T_MENU = t(L_MENU + 1.0)
 viento_menu = lowpass(lowpass(ruido(L_MENU + 1.0), 400), 400) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * T_MENU) ** 2) * 0.5
 mezcla = lowpass(guitarra, 5000) * 0.8 + lowpass(bajo, 600) * 0.7 + lowpass(pad, 900) + viento_menu
 guardar('menu', bucle(mezcla, cruce=1.0), -8, 'ambiente')
+
+# ---------- Nivel 1: el Archivo (#77) ----------
+# Candado: dos clics metálicos cortos, como al girar una rueda del candado.
+def clic(seg=0.05, f=3200):
+    n = int(SR * seg)
+    golpe = highpass(ruido(seg), 1800) * env(n, 0.001, 0.03)
+    metal = tono(f, seg) * env(n, 0.001, 0.02) * 0.4
+    return golpe + metal
+
+candado = np.zeros(int(SR * 0.22))
+for inicio, f in ((0.0, 3200), (0.09, 2600)):
+    s = clic(0.06, f)
+    p = int(SR * inicio)
+    candado[p:p + len(s)] += s
+guardar('candado', candado, -8)
+
+# Alarma: zumbador de dos tonos, tres pulsos, para la combinación incorrecta.
+pulsos = []
+for k in range(3):
+    f = 880 if k % 2 == 0 else 660
+    s = tono(f, 0.22, 'square') * 0.5 + tono(f / 2, 0.22, 'square') * 0.3
+    s *= env(len(s), 0.005, 0.6)
+    pulsos.append(np.concatenate([lowpass(s, 3500), np.zeros(int(SR * 0.06))]))
+guardar('alarma', np.concatenate(pulsos), -6)

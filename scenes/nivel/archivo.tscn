@@ -1,0 +1,140 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/nivel/archivo.gd" id="1_archivo"]
+[ext_resource type="Script" path="res://scripts/nivel/mapa_archivo.gd" id="2_mapa"]
+[ext_resource type="PackedScene" path="res://scenes/jugador.tscn" id="3_jugador"]
+[ext_resource type="Script" path="res://scripts/guardia.gd" id="4_guardia"]
+[ext_resource type="SpriteFrames" path="res://assets/personajes/cardenas/cardenas.tres" id="5_frames"]
+[ext_resource type="Script" path="res://scripts/nivel/pista.gd" id="6_pista"]
+[ext_resource type="Texture2D" path="res://assets/pistas/nota.png" id="7_nota"]
+[ext_resource type="Script" path="res://scripts/objeto_examinable.gd" id="8_examinable"]
+[ext_resource type="Texture2D" path="res://assets/retratos/mateo_confundido.png" id="9_mateo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_guardia"]
+size = Vector2(14, 6)
+
+[node name="Archivo" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_archivo")
+
+[node name="Mapa" type="Node2D" parent="."]
+script = ExtResource("2_mapa")
+
+[node name="Oscuridad" type="CanvasModulate" parent="."]
+color = Color(0.4, 0.4, 0.55, 1)
+
+[node name="Inicio" type="Marker2D" parent="."]
+position = Vector2(64, 562)
+
+[node name="PuntoArchivos" type="Marker2D" parent="."]
+position = Vector2(720, 520)
+
+[node name="RevisarArchivos" type="Marker2D" parent="."]
+position = Vector2(720, 476)
+
+[node name="Ruta" type="Node2D" parent="."]
+
+[node name="P0" type="Marker2D" parent="Ruta"]
+position = Vector2(880, 320)
+metadata/mirar = "izquierda"
+
+[node name="P1" type="Marker2D" parent="Ruta"]
+position = Vector2(800, 320)
+metadata/mirar = "arriba"
+
+[node name="P2" type="Marker2D" parent="Ruta"]
+position = Vector2(720, 320)
+
+[node name="P3" type="Marker2D" parent="Ruta"]
+position = Vector2(720, 476)
+metadata/mirar = "derecha"
+
+[node name="P4" type="Marker2D" parent="Ruta"]
+position = Vector2(720, 320)
+
+[node name="P5" type="Marker2D" parent="Ruta"]
+position = Vector2(256, 320)
+metadata/mirar = "abajo"
+
+[node name="P6" type="Marker2D" parent="Ruta"]
+position = Vector2(160, 320)
+metadata/mirar = "arriba"
+
+[node name="Jugador" parent="." instance=ExtResource("3_jugador")]
+position = Vector2(64, 562)
+
+[node name="Guardia" type="CharacterBody2D" parent="."]
+position = Vector2(880, 320)
+collision_layer = 2
+script = ExtResource("4_guardia")
+ruta = NodePath("../Ruta")
+nombre_mostrado = "Guardia"
+velocidad_base = 70.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Guardia"]
+modulate = Color(0.78, 0.8, 0.9, 1)
+position = Vector2(0, -18)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("5_frames")
+animation = &"idle_abajo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Guardia"]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_guardia")
+
+[node name="Objetos" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Aviso" type="Node2D" parent="Objetos"]
+position = Vector2(210, 48)
+script = ExtResource("6_pista")
+evidencia = "Aviso interno del Archivo"
+textura = ExtResource("7_nota")
+pensamiento = "Un aviso en el pizarrón: \"Los expedientes RESERVADOS van en el archivero C, bajo candado. La combinación es el número de la denuncia de cada caso.\""
+
+[node name="Registro" type="Node2D" parent="Objetos"]
+position = Vector2(728, 152)
+script = ExtResource("6_pista")
+evidencia = "Libro de registro de denuncias"
+textura = ExtResource("7_nota")
+pensamiento = "El libro de registro: \"Denuncia N.º 0314. Solicitante: Carmen. Motivo: desaparición de su hijo. Estado: RESERVADO.\" ¡Es el caso de Doña Carmen!"
+requiere_evidencia = "Ficha de Búsqueda de Doña Carmen"
+pensamiento_alterno = "El libro de registro: \"Denuncia N.º 0314. Solicitante: Carmen. Motivo: desaparición de su hijo. Estado: RESERVADO.\" ¿Carmen? ¿Será la señora que repartía fichas en la plaza?"
+
+[node name="NotaMonitor" type="Node2D" parent="Objetos"]
+position = Vector2(598, 302)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar la nota del monitor"
+lineas = Array[String](["Una nota pegada al monitor: \"Candado del C: 1987\".", "Se ve vieja, el papel ya está amarillo... ¿La habrán cambiado?"])
+retrato_mateo = ExtResource("9_mateo")
+radio = 30.0
+
+[node name="ArchiveroA" type="Node2D" parent="Objetos"]
+position = Vector2(598, 492)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar el archivero A"
+lineas = Array[String](["Archivero A: licencias de funcionamiento, de 2019 a 2022. Nada que ver."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 24.0
+
+[node name="ArchiveroB" type="Node2D" parent="Objetos"]
+position = Vector2(650, 492)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar el archivero B"
+lineas = Array[String](["Archivero B: permisos de construcción. Puro papeleo."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 24.0
+
+[node name="ArchiveroD" type="Node2D" parent="Objetos"]
+position = Vector2(782, 530)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar el archivero D"
+lineas = Array[String](["Archivero D: actas de cabildo. Ni siquiera tiene llave."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 24.0
+
+[node name="ArchiveroC" type="Node2D" parent="Objetos"]
+position = Vector2(888, 492)
+
+[node name="Salida" type="Node2D" parent="Objetos"]
+position = Vector2(926, 594)
