@@ -4,6 +4,8 @@ extends CanvasLayer
 ## desglose, vidas, evidencias, la decisión con Don Chente y un rango.
 
 signal menu_presionado
+## Se emite con la escena que sigue cuando se pulsa "Continuar" (#80).
+signal continuar_presionado(escena: String)
 
 ## Nombres de las pistas opcionales de la plaza (nivel/objetos.tscn).
 const PISTAS: Array[String] = ["Volante del callejón", "Casquillo de bala", "Nota arrugada"]
@@ -17,6 +19,8 @@ var _total: Label
 var _rango: Label
 var _resumen: Label
 var _menu: Button
+var _continuar: Button
+var _escena_siguiente := ""
 
 
 func _ready() -> void:
@@ -60,6 +64,11 @@ func _ready() -> void:
 	_resumen.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_resumen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_contenido.add_child(_resumen)
+	_continuar = EstiloUI.boton("Continuar")
+	_continuar.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_continuar.visible = false
+	_continuar.pressed.connect(func() -> void: continuar_presionado.emit(_escena_siguiente))
+	_contenido.add_child(_continuar)
 	_menu = EstiloUI.boton("Volver al menú")
 	_menu.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu.pressed.connect(menu_presionado.emit)
@@ -67,8 +76,12 @@ func _ready() -> void:
 
 
 ## Arma el desglose con el estado actual, pausa el juego y aparece con un fundido.
-func mostrar() -> void:
+## Con `escena_siguiente`, además de "Volver al menú" aparece un botón para seguir (#80).
+func mostrar(escena_siguiente: String = "", texto_siguiente: String = "Continuar") -> void:
 	_limpiar("FIN DEL PRÓLOGO", "Continuará...")
+	_escena_siguiente = escena_siguiente
+	_continuar.text = texto_siguiente
+	_continuar.visible = escena_siguiente != ""
 	var npcs := GameState.npcs_hablados()
 	var pistas := 0
 	for p in PISTAS:
@@ -90,6 +103,8 @@ func mostrar() -> void:
 ## de los puntos del nivel contra `maximo`, y abajo se muestra también el puntaje total.
 func mostrar_nivel(titulo: String, subtitulo: String, filas: Array, resumen: String, maximo: int) -> void:
 	_limpiar(titulo, subtitulo)
+	_escena_siguiente = ""
+	_continuar.visible = false
 	var puntos_nivel := 0
 	for f in filas:
 		_fila(str(f[0]), int(f[1]))
@@ -113,7 +128,10 @@ func _aparecer() -> void:
 	_contenido.modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(_contenido, "modulate:a", 1.0, 1.0)
-	_menu.grab_focus()
+	if _continuar.visible:
+		_continuar.grab_focus()
+	else:
+		_menu.grab_focus()
 
 
 ## Puntaje máximo del prólogo, sumando todo lo que se puede conseguir.

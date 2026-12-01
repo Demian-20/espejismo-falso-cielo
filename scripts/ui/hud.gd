@@ -55,6 +55,7 @@ func _ready() -> void:
 	add_child(game_over)
 	resultados = PantallaResultados.new()
 	resultados.menu_presionado.connect(salir)
+	resultados.continuar_presionado.connect(_continuar_a)
 	add_child(resultados)
 
 
@@ -185,11 +186,20 @@ func guardar() -> void:
 		menu_pausa.mostrar_mensaje("No se pudo guardar la partida.")
 
 
-## Muestra la pantalla de "Fin del prólogo" con el puntaje y el desglose.
-func mostrar_resultados() -> void:
+## Muestra la pantalla de "Fin del prólogo" con el puntaje y el desglose. Con
+## `escena_siguiente` agrega un botón para seguir a esa escena (#80).
+func mostrar_resultados(escena_siguiente: String = "", texto_siguiente: String = "Continuar") -> void:
 	reiniciar_interfaz()
 	mostrar_marcador(false)
-	resultados.mostrar()
+	resultados.mostrar(escena_siguiente, texto_siguiente)
+
+
+## Cierra los resultados y sigue a la siguiente escena sin salir del juego.
+func _continuar_a(escena: String) -> void:
+	get_tree().paused = false
+	resultados.visible = false
+	reiniciar_interfaz()
+	get_tree().change_scene_to_file(escena)
 
 
 ## Resultados al terminar un nivel (#77). Ver PantallaResultados.mostrar_nivel().

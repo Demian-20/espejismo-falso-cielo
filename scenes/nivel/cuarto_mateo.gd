@@ -2,6 +2,8 @@ extends Node2D
 
 const IMG_CUARTO := preload("res://assets/cuarto/cuarto_mateo.jpg")
 const ESCENA_JUGADOR := preload("res://scenes/jugador.tscn")
+## Nivel 1 (#77); la puerta del cuarto lleva ahí (#80).
+const ESCENA_ARCHIVO := "res://scenes/nivel/archivo.tscn"
 
 const RETRATO_MATEO := "res://assets/retratos/mateo_normal.png"
 const RETRATO_MATEO_CONFUNDIDO := "res://assets/retratos/mateo_confundido.png"
@@ -16,6 +18,7 @@ const VOZ_ANTONIO := 0.78
 
 var _jugador: Jugador
 var _llamadas_listas: bool = false
+var _saliendo: bool = false
 
 
 func _ready() -> void:
@@ -121,6 +124,7 @@ func _iniciar_despertar() -> void:
 	])
 
 	# Llamada de Valeria
+	_jugador.puede_moverse = false
 	Audio.reproducir("vibracion")
 	await get_tree().create_timer(0.4).timeout
 	Audio.reproducir("notificacion")
@@ -134,7 +138,9 @@ func _iniciar_despertar() -> void:
 		HUD.linea("Valeria", "Te mando su ubicación. Pero prométeme que si ves algo raro te regresas en ese mismo instante.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
 	])
 
-	# Llamada de Antonio
+	# Llamada de Antonio. Al cerrar un diálogo el HUD vuelve a soltar a Mateo; se
+	# detiene otra vez para que no camine entre una llamada y otra (#80).
+	_jugador.puede_moverse = false
 	await get_tree().create_timer(0.5).timeout
 	Audio.reproducir("vibracion")
 	await get_tree().create_timer(0.4).timeout
@@ -152,8 +158,11 @@ func _iniciar_despertar() -> void:
 
 
 func _al_salir_puerta() -> void:
-	if not _llamadas_listas:
+	if not _llamadas_listas or _saliendo:
 		return
 	await HUD.dialogo([
 		HUD.linea("Mateo", "Hora de salir. Voy a ver al contacto que me pasó Valeria.", RETRATO_MATEO, VOZ_MATEO),
 	])
+	_saliendo = true
+	_jugador.puede_moverse = false
+	get_tree().change_scene_to_file(ESCENA_ARCHIVO)
