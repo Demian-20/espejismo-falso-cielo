@@ -192,6 +192,13 @@ func mostrar_resultados() -> void:
 	resultados.mostrar()
 
 
+## Resultados al terminar un nivel (#77). Ver PantallaResultados.mostrar_nivel().
+func mostrar_resultados_nivel(titulo: String, subtitulo: String, filas: Array, resumen: String, maximo: int) -> void:
+	reiniciar_interfaz()
+	mostrar_marcador(false)
+	resultados.mostrar_nivel(titulo, subtitulo, filas, resumen, maximo)
+
+
 ## La llama el menú principal: cierra todo lo del juego y oculta el marcador.
 func salir_del_juego() -> void:
 	en_juego = false

@@ -9,6 +9,9 @@ const DESCRIPCIONES := {
 	"Casquillo de bala": "Casquillo de 9 mm tirado junto a las obras, a la entrada del callejón. Todavía brilla; no lleva mucho ahí.",
 	"Nota arrugada": "Papel arrugado en la calle: 'Entrega 9:30. Callejón de la Catedral. Que nadie pase.'",
 	"Ficha de Búsqueda de Doña Carmen": "Volante con la foto del hijo de Doña Carmen, desaparecido en Hermosillo hace unos meses. Ella reparte estas fichas en la Plaza Zaragoza.",
+	"Aviso interno del Archivo": "Aviso del pizarrón de la sala de juntas: los expedientes reservados van en el archivero C, bajo candado, y la combinación es el número de la denuncia.",
+	"Libro de registro de denuncias": "Registro de la oficina del director. La denuncia 0314, de una señora llamada Carmen por la desaparición de su hijo, está marcada como RESERVADA.",
+	"Expediente CONFIDENCIAL": "Expediente de la denuncia 0314 sacado del archivero C. Trae fotos, nombres y oficios con sello de la Presidencia que nadie debía ver.",
 }
 
 var _lista: ItemList

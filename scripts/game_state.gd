@@ -37,6 +37,12 @@ const PUNTOS_AYUDAR_CHENTE: int = 250
 const PUNTOS_HABLAR_NPC: int = 50
 const PUNTOS_ESCAPAR_NARCO: int = 300
 const PUNTOS_PISTA: int = 75
+## Puntos del Nivel 1, el Archivo (#77).
+const PUNTOS_EXPEDIENTE: int = 500
+## Bono por terminar el nivel sin que el guardia te viera.
+const PUNTOS_SIGILO: int = 300
+## Se restan cada vez que el guardia ve a Mateo.
+const PUNTOS_DETECCION: int = -150
 ## Pistas opcionales escondidas en la plaza.
 const TOTAL_PISTAS: int = 3
 ## Personas de la plaza con las que se puede hablar (Don Chente, Doña Carmen y Cárdenas).
