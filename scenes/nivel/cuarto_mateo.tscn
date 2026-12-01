@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://3l1iyo466o67"]
+
+[ext_resource type="Script" path="res://scenes/nivel/cuarto_mateo.gd" id="1_byjai"]
+
+[node name="CuartoMateo" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_byjai")
