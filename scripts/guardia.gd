@@ -30,6 +30,8 @@ var _puntos: Array[Marker2D] = []
 var _indice: int = 0
 var _esperando: float = 0.0
 var _investigando: Array[Vector2] = []
+## Puntos para salir de donde fue a revisar, antes de retomar la ruta.
+var _regreso: Array[Vector2] = []
 var _cono: Polygon2D
 var _jugador: Node2D
 
@@ -54,6 +56,7 @@ func vigilar(jugador: Node2D) -> void:
 ## Lo regresa al primer punto de la ruta, quieto y sin alarma (al reaparecer Mateo).
 func reiniciar() -> void:
 	_investigando.clear()
+	_regreso.clear()
 	_indice = 0
 	_esperando = espera
 	velocidad = VELOCIDAD_RUTA
@@ -62,9 +65,13 @@ func reiniciar() -> void:
 	actualizar_animacion(Vector2.ZERO)
 
 
-## Va a revisar un lugar siguiendo `camino` (puntos globales) y luego vuelve a su ruta.
+## Va a revisar el último punto de `camino` (puntos globales) y luego vuelve a su ruta.
+## Sale por el penúltimo, por donde entró: si fuera directo a su ruta se atoraría en la pared.
 func investigar(camino: Array[Vector2]) -> void:
 	_investigando = camino.duplicate()
+	_regreso.clear()
+	if camino.size() > 1:
+		_regreso.append(camino[-2])
 	velocidad = VELOCIDAD_ALARMA
 
 
@@ -91,12 +98,14 @@ func _avanzar(delta: float) -> void:
 	var destino: Variant = null
 	if not _investigando.is_empty():
 		destino = _investigando[0]
+	elif _esperando > 0.0:
+		_esperando -= delta
+		velocity = Vector2.ZERO
+		actualizar_animacion(Vector2.ZERO)
+		return
+	elif not _regreso.is_empty():
+		destino = _regreso[0]
 	elif not _puntos.is_empty():
-		if _esperando > 0.0:
-			_esperando -= delta
-			velocity = Vector2.ZERO
-			actualizar_animacion(Vector2.ZERO)
-			return
 		destino = _puntos[_indice].global_position
 	if destino == null:
 		return
@@ -117,6 +126,9 @@ func _llegar() -> void:
 			velocidad = VELOCIDAD_RUTA
 			_esperando = espera * 2.0
 			llego_a_investigar.emit()
+		return
+	if not _regreso.is_empty():
+		_regreso.remove_at(0)
 		return
 	var punto := _puntos[_indice]
 	# Solo se detiene en los puntos que dicen hacia dónde mirar; los demás son de paso.

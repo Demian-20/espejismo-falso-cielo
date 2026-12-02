@@ -175,7 +175,7 @@ func guardar() -> void:
 	if escena != null:
 		jugador = escena.get_node_or_null("Jugador") as Node2D
 	if not GameState.puede_guardar():
-		menu_pausa.mostrar_mensaje("Solo se puede guardar de tarde, mientras exploras la plaza.")
+		menu_pausa.mostrar_mensaje("Solo se puede guardar de tarde en la plaza, o en la libreta del cuarto de Mateo.")
 		return
 	if jugador == null:
 		menu_pausa.mostrar_mensaje("Aquí no se puede guardar.")
@@ -203,10 +203,11 @@ func _continuar_a(escena: String) -> void:
 
 
 ## Resultados al terminar un nivel (#77). Ver PantallaResultados.mostrar_nivel().
-func mostrar_resultados_nivel(titulo: String, subtitulo: String, filas: Array, resumen: String, maximo: int) -> void:
+func mostrar_resultados_nivel(titulo: String, subtitulo: String, filas: Array, resumen: String, maximo: int,
+		escena_siguiente: String = "", texto_siguiente: String = "Continuar") -> void:
 	reiniciar_interfaz()
 	mostrar_marcador(false)
-	resultados.mostrar_nivel(titulo, subtitulo, filas, resumen, maximo)
+	resultados.mostrar_nivel(titulo, subtitulo, filas, resumen, maximo, escena_siguiente, texto_siguiente)
 
 
 ## La llama el menú principal: cierra todo lo del juego y oculta el marcador.

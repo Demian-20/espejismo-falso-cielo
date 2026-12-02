@@ -23,12 +23,18 @@ var _saliendo: bool = false
 
 func _ready() -> void:
 	y_sort_enabled = true
+	# También se llega aquí desde el menú, al cargar la partida de la libreta.
+	HUD.entrar_al_juego()
 	HUD.mostrar_marcador(true)
 	Audio.musica("plaza_tarde")
 	_construir_cuarto()
 	_colocar_camara_fija()
 	_colocar_jugador()
-	_iniciar_despertar()
+	GameState.guardar_punto_control(_jugador.global_position)
+	if GameState.llamadas_cuarto_vistas:
+		_llamadas_listas = true
+	else:
+		_iniciar_despertar()
 
 
 func _construir_cuarto() -> void:
@@ -58,18 +64,24 @@ func _construir_cuarto() -> void:
 
 	# Objetos examinables
 	_crear_examinable("Examinar Cama", Vector2(260, 450), Vector2(220, 200), [
-		"Apenas dormí tres horas... todavía tengo la cabeza dando vueltas por lo del callejón.",
-	])
-	_crear_examinable("Examinar Laptop", Vector2(645, 370), Vector2(220, 150), [
-		"Mis apuntes de la uni y el reporte del medio tiempo. Me parto el lomo para pagar este cuartito y apenas traía $20 ayer...",
+		"Apenas dormí tres horas... sigo viendo la pistola de anoche cada vez que cierro los ojos.",
 	])
 	_crear_examinable("Examinar Televisión", Vector2(998, 410), Vector2(190, 220), [
-		"Apagué la tele del puro coraje. Casi me matan a dos cuadras de la plaza y la presidenta sale diciendo que son inventos.",
+		"Apagué la tele del puro coraje. Casi me matan a dos cuadras de la plaza y salen diciendo que todo está tranquilo.",
 	])
 
+	# Libreta en el escritorio -> Guardar partida
+	var zona_libreta := Interactuable.new()
+	zona_libreta.texto = "Libreta (Guardar partida)"
+	zona_libreta.position = Vector2(645, 435)
+	zona_libreta.radio = 55.0
+	zona_libreta.interactuado.connect(_guardar_en_libreta)
+	add_child(zona_libreta)
+
+	# Puerta de salida -> Archivo Municipal
 	var zona_puerta := Interactuable.new()
-	zona_puerta.texto = "Salir de casa"
-	zona_puerta.position = Vector2(600, 570)
+	zona_puerta.texto = "Salir hacia el Archivo"
+	zona_puerta.position = Vector2(600, 560)
 	zona_puerta.radio = 55.0
 	zona_puerta.interactuado.connect(_al_salir_puerta)
 	add_child(zona_puerta)
@@ -106,7 +118,7 @@ func _colocar_camara_fija() -> void:
 func _colocar_jugador() -> void:
 	_jugador = ESCENA_JUGADOR.instantiate() as Jugador
 	_jugador.position = Vector2(880, 460)
-	_jugador.scale = Vector2(1.8, 1.8)
+	_jugador.scale = Vector2(2.1, 2.1)
 	add_child(_jugador)
 	_jugador.ultima_direccion = "arriba"
 	_jugador.animacion.play("idle_arriba")
@@ -120,7 +132,8 @@ func _iniciar_despertar() -> void:
 	await get_tree().create_timer(0.4).timeout
 
 	await HUD.dialogo([
-		HUD.linea("Mateo", "¿'En estado de crisis'...? ¡Ese tipo me apuntó con un arma anoche! ¿Y todavía salen en televisión a reírse diciendo que no pasa nada?", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
+		HUD.linea("Mateo", "¿'En estado de crisis'...? Ese tipo me apuntó con un arma anoche a dos cuadras de la plaza.", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
+		HUD.linea("Mateo", "Y si no hubiera sido por Don Chente, ahorita sería otro desaparecido más como el hijo de Doña Carmen...", RETRATO_MATEO, VOZ_MATEO),
 	])
 
 	# Llamada de Valeria
@@ -131,11 +144,13 @@ func _iniciar_despertar() -> void:
 	await HUD.dialogo([
 		HUD.linea("", "[i][color=#b0b5c4]El celular vibra sobre el buró. Es Valeria.[/color][/i]", null, VOZ_NARRADOR),
 		HUD.linea("Valeria", "Mateo, acabo de ver las noticias... dime por favor que llegaste bien a tu casa anoche.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
-		HUD.linea("Mateo", "Valeria... el tipo que se entregó en las noticias fue el que me persiguió en el callejón.", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
-		HUD.linea("Valeria", "¿¡Qué!? ¡¿Me estás hablando en serio?! Mateo, cierra la puerta con llave y no salgas hoy, ¡por favor! Si esa gente anda cerca te van a ubicar.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
-		HUD.linea("Mateo", "No puedo hacer como que no pasó nada, Valeria. Casi me matan por ir caminando a mi casa, y la presidenta acaba de tapar todo frente a todo el país.", RETRATO_MATEO, VOZ_MATEO),
-		HUD.linea("Valeria", "Eres un necio... Escúchame bien: si vas a buscar qué hay detrás de esto, no vayas a ciegas. Un amigo mío de la facultad trabaja en un medio local y guarda notas que nunca le dejaron publicar sobre El Güero.", RETRATO_VALERIA, VOZ_VALERIA),
-		HUD.linea("Valeria", "Te mando su ubicación. Pero prométeme que si ves algo raro te regresas en ese mismo instante.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
+		HUD.linea("Mateo", "Valeria... el tipo que se entregó anoche fue el que me persiguió en el callejón.", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
+		HUD.linea("Valeria", "¿¡Qué!? ¡¿Me estás hablando en serio?! Mateo, cierra la puerta con llave y no salgas hoy, ¡por favor!", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
+		HUD.linea("Mateo", "No puedo hacer como que no pasó nada. La presidenta acaba de tapar todo en vivo... y Doña Carmen sigue buscando a su hijo en la plaza sin que nadie le haga caso.", RETRATO_MATEO, VOZ_MATEO),
+		HUD.linea("Valeria", "Eres un necio... Escúchame: ayer hablé con un excompañero de la facultad que trabaja en un periódico local. Dice que todas las denuncias archivadas de desaparecidos terminan guardadas en el Archivo Municipal.", RETRATO_VALERIA, VOZ_VALERIA),
+		HUD.linea("Valeria", "Me dijo que no quiere involucrarse en persona porque ya lo amenazaron antes, pero me pasó el dato: a las 10:30 PM dejan abierta la puerta lateral en el cambio de turno.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
+		HUD.linea("Mateo", "Si el expediente del hijo de Doña Carmen está ahí, seguro vienen los nombres de quiénes los están contactando y moviendo. Voy a entrar hoy en la noche.", RETRATO_MATEO, VOZ_MATEO),
+		HUD.linea("Valeria", "Anota todo en tu libreta antes de salir y prométeme que si ves al guardia te escondes y te largas de ahí.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
 	])
 
 	# Llamada de Antonio. Al cerrar un diálogo el HUD vuelve a soltar a Mateo; se
@@ -154,15 +169,45 @@ func _iniciar_despertar() -> void:
 	])
 
 	_llamadas_listas = true
+	GameState.llamadas_cuarto_vistas = true
 	_jugador.puede_moverse = true
+
+
+## Guarda en disco; la partida se carga desde el menú y regresa a este cuarto.
+func _guardar_en_libreta() -> void:
+	if not _llamadas_listas or _saliendo:
+		return
+	var texto := "Mateo anota sus pistas y pensamientos en su libreta. Partida guardada."
+	if not GameState.guardar_partida(scene_file_path, _jugador.global_position, true):
+		texto = "No se pudo guardar la partida."
+	await HUD.dialogo([
+		HUD.linea("", "[i][color=#b0b5c4]%s[/color][/i]" % texto, null, VOZ_NARRADOR),
+	])
 
 
 func _al_salir_puerta() -> void:
 	if not _llamadas_listas or _saliendo:
 		return
-	await HUD.dialogo([
-		HUD.linea("Mateo", "Hora de salir. Voy a ver al contacto que me pasó Valeria.", RETRATO_MATEO, VOZ_MATEO),
-	])
+	var opcion := await HUD.preguntar(
+		HUD.linea("Mateo", "¿Salgo ya rumbo al Archivo Municipal?", RETRATO_MATEO, VOZ_MATEO),
+		["Salir al Archivo", "Todavía no"]
+	)
+	if opcion != 0:
+		return
+
 	_saliendo = true
 	_jugador.puede_moverse = false
+	var capa := CanvasLayer.new()
+	capa.layer = 50
+	add_child(capa)
+	var fondo := ColorRect.new()
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fondo.color = Color.BLACK
+	fondo.modulate.a = 0.0
+	capa.add_child(fondo)
+
+	var tw := create_tween()
+	tw.tween_property(fondo, "modulate:a", 1.0, 0.8)
+	await tw.finished
+
 	get_tree().change_scene_to_file(ESCENA_ARCHIVO)

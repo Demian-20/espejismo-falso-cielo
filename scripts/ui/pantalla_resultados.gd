@@ -79,9 +79,7 @@ func _ready() -> void:
 ## Con `escena_siguiente`, además de "Volver al menú" aparece un botón para seguir (#80).
 func mostrar(escena_siguiente: String = "", texto_siguiente: String = "Continuar") -> void:
 	_limpiar("FIN DEL PRÓLOGO", "Continuará...")
-	_escena_siguiente = escena_siguiente
-	_continuar.text = texto_siguiente
-	_continuar.visible = escena_siguiente != ""
+	_ofrecer_continuar(escena_siguiente, texto_siguiente)
 	var npcs := GameState.npcs_hablados()
 	var pistas := 0
 	for p in PISTAS:
@@ -101,10 +99,10 @@ func mostrar(escena_siguiente: String = "", texto_siguiente: String = "Continuar
 
 ## Resultados de un nivel (#77). `filas` es una lista de [texto, puntos]; el rango sale
 ## de los puntos del nivel contra `maximo`, y abajo se muestra también el puntaje total.
-func mostrar_nivel(titulo: String, subtitulo: String, filas: Array, resumen: String, maximo: int) -> void:
+func mostrar_nivel(titulo: String, subtitulo: String, filas: Array, resumen: String, maximo: int,
+		escena_siguiente: String = "", texto_siguiente: String = "Continuar") -> void:
 	_limpiar(titulo, subtitulo)
-	_escena_siguiente = ""
-	_continuar.visible = false
+	_ofrecer_continuar(escena_siguiente, texto_siguiente)
 	var puntos_nivel := 0
 	for f in filas:
 		_fila(str(f[0]), int(f[1]))
@@ -120,6 +118,13 @@ func _limpiar(titulo: String, subtitulo: String) -> void:
 	_subtitulo.text = subtitulo
 	for fila in _filas.get_children():
 		fila.queue_free()
+
+
+## El botón de seguir solo aparece si hay una escena a donde ir.
+func _ofrecer_continuar(escena: String, texto: String) -> void:
+	_escena_siguiente = escena
+	_continuar.text = texto
+	_continuar.visible = escena != ""
 
 
 func _aparecer() -> void:
