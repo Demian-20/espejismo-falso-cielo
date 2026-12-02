@@ -92,6 +92,9 @@ var etapa_prologo: int = Etapa.TARDE:
 ## No se reinicia al reintentar, solo con una partida nueva.
 var llamadas_iniciales_vistas: bool = false
 
+## Igual, pero para las llamadas del cuarto de Mateo en el Acto 1 (#82).
+var llamadas_cuarto_vistas: bool = false
+
 ## NPCs con los que ya se habló, para dar los +50 puntos solo la primera vez.
 var _npcs_hablados: Array[String] = []
 var _punto_control: Dictionary = {}
@@ -239,6 +242,7 @@ func reiniciar() -> void:
 func nueva_partida() -> void:
 	reiniciar()
 	llamadas_iniciales_vistas = false
+	llamadas_cuarto_vistas = false
 
 
 ## Solo se puede guardar de tarde, mientras Mateo explora la plaza.
@@ -253,8 +257,9 @@ func hay_partida_guardada() -> bool:
 
 ## Guarda la partida en disco con la escena y la posición del jugador.
 ## Regresa false si no se puede guardar en este momento o si falló el archivo.
-func guardar_partida(escena: String, posicion_jugador: Vector2) -> bool:
-	if not puede_guardar() or escena == "":
+## La libreta del cuarto guarda aunque ya no sea de tarde en la plaza (#82).
+func guardar_partida(escena: String, posicion_jugador: Vector2, en_libreta: bool = false) -> bool:
+	if not (en_libreta or puede_guardar()) or escena == "":
 		return false
 	var datos := {
 		"version": 1,
@@ -269,6 +274,7 @@ func guardar_partida(escena: String, posicion_jugador: Vector2) -> bool:
 		"etapa_prologo": etapa_prologo,
 		"npcs_hablados": _npcs_hablados.duplicate(),
 		"llamadas_iniciales_vistas": llamadas_iniciales_vistas,
+		"llamadas_cuarto_vistas": llamadas_cuarto_vistas,
 	}
 	var archivo := FileAccess.open(RUTA_PARTIDA, FileAccess.WRITE)
 	if archivo == null:
@@ -303,6 +309,7 @@ func cargar_partida() -> String:
 	for n in hablados:
 		_npcs_hablados.append(str(n))
 	llamadas_iniciales_vistas = bool(datos.get("llamadas_iniciales_vistas", true))
+	llamadas_cuarto_vistas = bool(datos.get("llamadas_cuarto_vistas", false))
 	var p: Array = datos.get("posicion", [0, 0])
 	var posicion := Vector2(float(p[0]), float(p[1]))
 	if posicion != Vector2.ZERO:

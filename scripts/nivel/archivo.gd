@@ -17,6 +17,9 @@ const EVIDENCIA_EXPEDIENTE := "Expediente CONFIDENCIAL"
 const PISTAS: Array[String] = [EVIDENCIA_AVISO, EVIDENCIA_REGISTRO]
 const COMBINACION := "0314"
 
+const FACHADA := preload("res://assets/acto1/archivo_exterior_noche.jpg")
+## Escena que sigue al terminar el nivel. Cuando exista, los resultados muestran "Continuar" (#82).
+const ESCENA_SIGUIENTE := "res://scenes/nivel/acto_1_cierre.tscn"
 const RETRATO_MATEO := "res://assets/retratos/mateo_normal.png"
 const RETRATO_MATEO_ASUSTADO := "res://assets/retratos/mateo_asustado.png"
 const RETRATO_MATEO_CONFUNDIDO := "res://assets/retratos/mateo_confundido.png"
@@ -25,8 +28,8 @@ const VOZ_MATEO := 0.98
 const VOZ_GUARDIA := 0.82
 
 ## Lo que sube la ALERTA por segundo mientras el guardia ve a Mateo (más si está cerca).
-const ALERTA_SUBE := 0.8
-const ALERTA_CERCA := 1.4
+const ALERTA_SUBE := 1.0
+const ALERTA_CERCA := 1.5
 ## Lo que baja por segundo cuando ya no lo ve.
 const ALERTA_BAJA := 0.3
 ## Nivel de ALERTA al que sube con la alarma del candado.
@@ -61,6 +64,7 @@ func _ready() -> void:
 	_preparar_camara()
 	_preparar_luz()
 	guardia.vigilar(jugador)
+	guardia.llego_a_investigar.connect(func() -> void: guardia.mirar_hacia($Objetos/ArchiveroC.global_position))
 	_zona_archivero = _zona($Objetos/ArchiveroC, "Revisar el archivero C", _usar_archivero)
 	_zona_salida = _zona($Objetos/Salida, "Puerta de servicio", _usar_salida)
 	var con_expediente := GameState.tiene_evidencia(EVIDENCIA_EXPEDIENTE)
@@ -69,10 +73,11 @@ func _ready() -> void:
 	# sala de archiveros y se conservan las vidas que había al sacarlo.
 	if not con_expediente:
 		GameState.vidas = GameState.VIDAS_INICIALES
+	var reintento := GameState.escena_punto_control() == scene_file_path
 	# Al entrar (o al reintentar) aquí queda el punto de control del nivel.
 	GameState.guardar_punto_control(_reaparicion)
 	_actualizar_zonas()
-	_empezar(con_expediente)
+	_empezar(con_expediente, reintento)
 
 
 func _physics_process(delta: float) -> void:
@@ -93,21 +98,64 @@ func _physics_process(delta: float) -> void:
 		_atrapado()
 
 
-func _empezar(con_expediente: bool) -> void:
+func _empezar(con_expediente: bool, reintento: bool) -> void:
 	guardia.activo = false
 	jugador.puede_moverse = false
+	if not con_expediente and not reintento:
+		await _intro_fachada()
 	await _fundido(0.0, 0.8)
 	if con_expediente:
 		await HUD.dialogo([HUD.linea("Mateo", "Ya tengo el expediente. Solo falta salir por la puerta de servicio.", RETRATO_MATEO, VOZ_MATEO)])
 		HUD.notificar("Objetivo: sal por la puerta de servicio", 4.0)
 	else:
 		await HUD.dialogo([
-			HUD.linea("Mateo", "La puerta lateral estaba abierta... Es el cambio de turno del guardia, como dijo el de los dogos.", RETRATO_MATEO, VOZ_MATEO),
+			HUD.linea("Mateo", "La puerta lateral estaba abierta... Es el cambio de turno del guardia, justo como dijo el contacto de Valeria.", RETRATO_MATEO, VOZ_MATEO),
 			HUD.linea("Mateo", "Si hay algo del hijo de Doña Carmen, debe estar en la sala de archiveros, al fondo. Que no me vea el guardia.", RETRATO_MATEO, VOZ_MATEO),
 		])
 		HUD.notificar("Objetivo: encuentra el Expediente CONFIDENCIAL", 4.0)
 	jugador.puede_moverse = true
 	guardia.activo = true
+
+
+## Fachada del Archivo con la duda de Mateo antes de entrar (#82).
+func _intro_fachada() -> void:
+	HUD.mostrar_marcador(false)
+	# Encima del velo (10), debajo del candado (14) y la pausa (15).
+	var capa := CanvasLayer.new()
+	capa.layer = 12
+	add_child(capa)
+	var cuadro := Control.new()
+	cuadro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cuadro.modulate.a = 0.0
+	capa.add_child(cuadro)
+	var imagen := TextureRect.new()
+	imagen.texture = FACHADA
+	imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	imagen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	imagen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cuadro.add_child(imagen)
+	var titulo := EstiloUI.etiqueta("Archivo Municipal de Hermosillo, 10:30 PM", 30, Color.WHITE)
+	titulo.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 0.95))
+	titulo.add_theme_constant_override("outline_size", 8)
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	titulo.offset_top = 42
+	cuadro.add_child(titulo)
+
+	var entrada := create_tween()
+	entrada.tween_property(cuadro, "modulate:a", 1.0, 0.8)
+	await entrada.finished
+	await HUD.dialogo([
+		HUD.linea("Mateo", "¿De verdad debería seguir con esto...? Pude haberme quedado en mi cuarto y olvidarme de todo.", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
+		HUD.linea("Mateo", "...No. Si nadie entra a sacar la verdad, mañana le toca a alguien más. Vamos.", RETRATO_MATEO, VOZ_MATEO),
+	])
+	# Al cerrar el diálogo el HUD suelta a Mateo; todavía no empieza el nivel.
+	jugador.puede_moverse = false
+	var salida := create_tween()
+	salida.tween_property(cuadro, "modulate:a", 0.0, 0.6)
+	await salida.finished
+	capa.queue_free()
+	HUD.mostrar_marcador(true)
 
 
 # ---------------------------------------------------------------- Guardia y alerta
@@ -164,7 +212,8 @@ func _abrir_archivero() -> void:
 	Audio.reproducir("candado")
 	await HUD.dialogo([
 		HUD.linea("Mateo", "¡Abrió! ...\"Expediente CONFIDENCIAL. Denuncia 0314.\"", RETRATO_MATEO_SONRIENDO, VOZ_MATEO),
-		HUD.linea("Mateo", "Fotos, nombres, oficios con sello de la Presidencia... Esto es lo que no querían que nadie viera.", RETRATO_MATEO, VOZ_MATEO),
+		HUD.linea("Mateo", "Es una base de datos impresa... nombres, teléfonos e intermediarios que contactaron a las víctimas antes de desaparecerlos.", RETRATO_MATEO, VOZ_MATEO),
+		HUD.linea("Mateo", "No viene nada directo del gobierno todavía, pero todas las direcciones apuntan a un mismo escondite de la maña...", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
 	])
 	if GameState.agregar_evidencia(EVIDENCIA_EXPEDIENTE):
 		GameState.agregar_puntos(GameState.PUNTOS_EXPEDIENTE)
@@ -180,8 +229,12 @@ func _alarma() -> void:
 	Audio.reproducir("alarma")
 	alerta = maxf(alerta, ALERTA_ALARMA)
 	await HUD.dialogo([HUD.linea("Mateo", "¡No era esa! Ese ruido... alguien viene.", RETRATO_MATEO_ASUSTADO, VOZ_MATEO)])
-	# El guardia va a la puerta de la sala de archiveros y se asoma.
-	var camino: Array[Vector2] = [Vector2(revisar_archivos.global_position.x, 320.0), revisar_archivos.global_position]
+	# El guardia sale al pasillo desde donde esté, entra por la puerta de los archiveros y revisa.
+	var camino: Array[Vector2] = [
+		Vector2(guardia.global_position.x, MapaArchivo.PASILLO_Y),
+		Vector2(MapaArchivo.PUERTA_ARCHIVOS_X, MapaArchivo.PASILLO_Y),
+		revisar_archivos.global_position,
+	]
 	guardia.investigar(camino)
 
 
@@ -214,7 +267,8 @@ func _terminar() -> void:
 		filas.append(["Veces que te vio el guardia (%d)" % detecciones, detecciones * GameState.PUNTOS_DETECCION])
 	var maximo := PISTAS.size() * GameState.PUNTOS_PISTA + GameState.PUNTOS_EXPEDIENTE + GameState.PUNTOS_SIGILO
 	var resumen := "Vidas: %d de %d.  Evidencias: %d." % [GameState.vidas, GameState.VIDAS_INICIALES, GameState.evidencias.size()]
-	HUD.mostrar_resultados_nivel("FIN DEL NIVEL 1", "El Archivo", filas, resumen, maximo)
+	HUD.mostrar_resultados_nivel("FIN DEL NIVEL 1", "El Archivo", filas, resumen, maximo,
+		ESCENA_SIGUIENTE if ResourceLoader.exists(ESCENA_SIGUIENTE) else "")
 
 
 func _actualizar_zonas() -> void:
@@ -259,7 +313,7 @@ func _preparar_luz() -> void:
 	var luz := PointLight2D.new()
 	luz.texture = textura
 	luz.color = Color(1.0, 0.92, 0.75)
-	luz.energy = 0.9
+	luz.energy = 1.3
 	luz.position = Vector2(0, -10)
 	jugador.add_child(luz)
 
