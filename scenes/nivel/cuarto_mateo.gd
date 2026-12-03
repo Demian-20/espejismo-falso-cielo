@@ -9,7 +9,10 @@ const RETRATO_MATEO := "res://assets/retratos/mateo_normal.png"
 const RETRATO_MATEO_CONFUNDIDO := "res://assets/retratos/mateo_confundido.png"
 const RETRATO_VALERIA := "res://assets/retratos/valeria_neutral.png"
 const RETRATO_VALERIA_INCOMODA := "res://assets/retratos/valeria_incomoda.png"
-const RETRATO_ANTONIO := "res://assets/retratos/antonio_alegre.png"
+const RETRATO_VALERIA_PREOCUPADA := "res://assets/retratos/valeria_preocupada.png"
+const RETRATO_ANTONIO_ALEGRE := "res://assets/retratos/antonio_alegre.png"
+const RETRATO_ANTONIO := "res://assets/retratos/antonio_serio.png"
+const RETRATO_ANTONIO_BURLON := "res://assets/retratos/antonio_burlon.png"
 
 const VOZ_NARRADOR := 1.15
 const VOZ_MATEO := 0.98
@@ -143,14 +146,14 @@ func _iniciar_despertar() -> void:
 	Audio.reproducir("notificacion")
 	await HUD.dialogo([
 		HUD.linea("", "[i][color=#b0b5c4]El celular vibra sobre el buró. Es Valeria.[/color][/i]", null, VOZ_NARRADOR),
-		HUD.linea("Valeria", "Mateo, acabo de ver las noticias... dime por favor que llegaste bien a tu casa anoche.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
+		HUD.linea("Valeria", "Mateo, acabo de ver las noticias... dime por favor que llegaste bien a tu casa anoche.", RETRATO_VALERIA_PREOCUPADA, VOZ_VALERIA),
 		HUD.linea("Mateo", "Valeria... el tipo que se entregó anoche fue el que me persiguió en el callejón.", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
-		HUD.linea("Valeria", "¿¡Qué!? ¡¿Me estás hablando en serio?! Mateo, cierra la puerta con llave y no salgas hoy, ¡por favor!", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
-		HUD.linea("Mateo", "No puedo hacer como que no pasó nada. La presidenta acaba de tapar todo en vivo... y Doña Carmen sigue buscando a su hijo en la plaza sin que nadie le haga caso.", RETRATO_MATEO, VOZ_MATEO),
+		HUD.linea("Valeria", "¿¡Qué!? ¡¿Me estás hablando en serio?! Mateo, cierra la puerta con llave y no salgas hoy, ¡por favor!", RETRATO_VALERIA_PREOCUPADA, VOZ_VALERIA),
+		HUD.linea("Mateo", "No puedo hacer como que no pasó nada. La presidenta acaba de tapar todo en vivo... y ademas conoci a una señora llamada Carmen, sigue buscando a su hijo en la plaza sin que nadie le haga caso.", RETRATO_MATEO, VOZ_MATEO),
 		HUD.linea("Valeria", "Eres un necio... Escúchame: ayer hablé con un excompañero de la facultad que trabaja en un periódico local. Dice que todas las denuncias archivadas de desaparecidos terminan guardadas en el Archivo Municipal.", RETRATO_VALERIA, VOZ_VALERIA),
-		HUD.linea("Valeria", "Me dijo que no quiere involucrarse en persona porque ya lo amenazaron antes, pero me pasó el dato: a las 10:30 PM dejan abierta la puerta lateral en el cambio de turno.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
+		HUD.linea("Valeria", "Me dijo que no quiere involucrarse en persona porque ya lo amenazaron antes, pero me pasó el dato: a las 10:30 PM dejan abierta la puerta lateral en el cambio de turno.", RETRATO_VALERIA, VOZ_VALERIA),
 		HUD.linea("Mateo", "Si el expediente del hijo de Doña Carmen está ahí, seguro vienen los nombres de quiénes los están contactando y moviendo. Voy a entrar hoy en la noche.", RETRATO_MATEO, VOZ_MATEO),
-		HUD.linea("Valeria", "Anota todo en tu libreta antes de salir y prométeme que si ves al guardia te escondes y te largas de ahí.", RETRATO_VALERIA_INCOMODA, VOZ_VALERIA),
+		HUD.linea("Valeria", "Anota todo en tu libreta antes de salir y prométeme que si ves al guardia te escondes y te largas de ahí.", RETRATO_VALERIA_PREOCUPADA, VOZ_VALERIA),
 	])
 
 	# Llamada de Antonio. Al cerrar un diálogo el HUD vuelve a soltar a Mateo; se
@@ -162,7 +165,7 @@ func _iniciar_despertar() -> void:
 	Audio.reproducir("notificacion")
 	await HUD.dialogo([
 		HUD.linea("", "[i][color=#b0b5c4]Apenas cuelga Valeria, entra otra llamada. Es Antonio.[/color][/i]", null, VOZ_NARRADOR),
-		HUD.linea("Antonio", "Qué onda, bro. Oye... ¿sí llegaste bien ayer a tu depa? Te vi medio desconectado.", RETRATO_ANTONIO, VOZ_ANTONIO),
+		HUD.linea("Antonio", "Qué onda, bro. Oye... ¿sí llegaste bien ayer a tu depa? Te vi medio desconectado.", RETRATO_ANTONIO_BURLON, VOZ_ANTONIO),
 		HUD.linea("Mateo", "Sí, carnal... oye, ¿tú has escuchado cosas raras de la gente de El Güero aquí en Hermosillo?", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
 		HUD.linea("Antonio", "...¿Para qué preguntas esas mamadas, bro? Mejor ni te metas en política ni en chismes de la calle, concéntrate en la uni y ya, ¿va?", RETRATO_ANTONIO, VOZ_ANTONIO),
 		HUD.linea("Mateo", "(Qué raro se puso otra vez cuando mencioné a El Güero...)", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
