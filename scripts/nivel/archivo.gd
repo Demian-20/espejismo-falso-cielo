@@ -1,15 +1,5 @@
 extends Node2D
 ## Nivel 1: el Archivo del Palacio Municipal (#77, GDD 2.5).
-##
-## Mateo entra de noche por la puerta lateral. Tiene que llegar a la sala de archiveros
-## sin que lo vea el guardia, abrir el candado del archivero C (la combinación sale de
-## las pistas de la sala de juntas y de la oficina del director) y salir por la puerta
-## de servicio con el Expediente CONFIDENCIAL.
-##
-## - El guardia (Guardia) solo avisa si ve a Mateo; aquí se llena la barra de ALERTA.
-## - Si se llena: -1 vida y Mateo regresa a la entrada (o a la sala de archiveros si ya
-##   tiene el expediente). Sin vidas, Game Over; Reintentar regresa al inicio del nivel.
-## - Combinación incorrecta: suena la alarma y el guardia va a revisar la sala.
 
 const EVIDENCIA_AVISO := "Aviso interno del Archivo"
 const EVIDENCIA_REGISTRO := "Libro de registro de denuncias"
@@ -18,7 +8,6 @@ const PISTAS: Array[String] = [EVIDENCIA_AVISO, EVIDENCIA_REGISTRO]
 const COMBINACION := "0314"
 
 const FACHADA := preload("res://assets/acto1/archivo_exterior_noche.jpg")
-## Escena que sigue al terminar el nivel. Cuando exista, los resultados muestran "Continuar" (#82).
 const ESCENA_SIGUIENTE := "res://scenes/nivel/acto_1_cierre.tscn"
 const RETRATO_MATEO := "res://assets/retratos/mateo_normal.png"
 const RETRATO_MATEO_ASUSTADO := "res://assets/retratos/mateo_asustado.png"
@@ -27,12 +16,9 @@ const RETRATO_MATEO_SONRIENDO := "res://assets/retratos/mateo_sonriendo.png"
 const VOZ_MATEO := 0.98
 const VOZ_GUARDIA := 0.82
 
-## Lo que sube la ALERTA por segundo mientras el guardia ve a Mateo (más si está cerca).
 const ALERTA_SUBE := 1.0
 const ALERTA_CERCA := 1.5
-## Lo que baja por segundo cuando ya no lo ve.
 const ALERTA_BAJA := 0.3
-## Nivel de ALERTA al que sube con la alarma del candado.
 const ALERTA_ALARMA := 0.5
 
 var alerta: float = 0.0
@@ -69,19 +55,15 @@ func _ready() -> void:
 	_zona_salida = _zona($Objetos/Salida, "Puerta de servicio", _usar_salida)
 	var con_expediente := GameState.tiene_evidencia(EVIDENCIA_EXPEDIENTE)
 	_reaparicion = punto_archivos.global_position if con_expediente else inicio.global_position
-	# El nivel empieza con las vidas completas. Con el expediente ya se reaparece en la
-	# sala de archiveros y se conservan las vidas que había al sacarlo.
 	if not con_expediente:
 		GameState.vidas = GameState.VIDAS_INICIALES
 	var reintento := GameState.escena_punto_control() == scene_file_path
-	# Al entrar (o al reintentar) aquí queda el punto de control del nivel.
 	GameState.guardar_punto_control(_reaparicion)
 	_actualizar_zonas()
 	_empezar(con_expediente, reintento)
 
 
 func _physics_process(delta: float) -> void:
-	# Durante los diálogos la ALERTA se congela (el guardia también se detiene).
 	if _atrapando or _terminado or HUD.esta_en_dialogo():
 		return
 	if guardia.ve_al_jugador:
@@ -102,7 +84,9 @@ func _empezar(con_expediente: bool, reintento: bool) -> void:
 	guardia.activo = false
 	jugador.puede_moverse = false
 	if not con_expediente and not reintento:
+		_velo.color.a = 0.0
 		await _intro_fachada()
+		_velo.color.a = 1.0
 	await _fundido(0.0, 0.8)
 	if con_expediente:
 		await HUD.dialogo([HUD.linea("Mateo", "Ya tengo el expediente. Solo falta salir por la puerta de servicio.", RETRATO_MATEO, VOZ_MATEO)])
@@ -120,10 +104,13 @@ func _empezar(con_expediente: bool, reintento: bool) -> void:
 ## Fachada del Archivo con la duda de Mateo antes de entrar (#82).
 func _intro_fachada() -> void:
 	HUD.mostrar_marcador(false)
-	# Encima del velo (10), debajo del candado (14) y la pausa (15).
 	var capa := CanvasLayer.new()
-	capa.layer = 12
+	capa.layer = 0
 	add_child(capa)
+	var fondo_negro := ColorRect.new()
+	fondo_negro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fondo_negro.color = Color.BLACK
+	capa.add_child(fondo_negro)
 	var cuadro := Control.new()
 	cuadro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cuadro.modulate.a = 0.0
@@ -149,7 +136,6 @@ func _intro_fachada() -> void:
 		HUD.linea("Mateo", "¿De verdad debería seguir con esto...? Pude haberme quedado en mi cuarto y olvidarme de todo.", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
 		HUD.linea("Mateo", "...No. Si nadie entra a sacar la verdad, mañana le toca a alguien más. Vamos.", RETRATO_MATEO, VOZ_MATEO),
 	])
-	# Al cerrar el diálogo el HUD suelta a Mateo; todavía no empieza el nivel.
 	jugador.puede_moverse = false
 	var salida := create_tween()
 	salida.tween_property(cuadro, "modulate:a", 0.0, 0.6)
@@ -157,8 +143,6 @@ func _intro_fachada() -> void:
 	capa.queue_free()
 	HUD.mostrar_marcador(true)
 
-
-# ---------------------------------------------------------------- Guardia y alerta
 
 func _atrapado() -> void:
 	_atrapando = true
@@ -191,8 +175,6 @@ func _atrapado() -> void:
 	_atrapando = false
 
 
-# ---------------------------------------------------------------- Candado y salida
-
 func _usar_archivero() -> void:
 	if GameState.tiene_evidencia(EVIDENCIA_EXPEDIENTE):
 		await HUD.dialogo([HUD.linea("Mateo", "Ya está vacío. Hay que salir de aquí.", RETRATO_MATEO, VOZ_MATEO)])
@@ -219,7 +201,6 @@ func _abrir_archivero() -> void:
 		GameState.agregar_puntos(GameState.PUNTOS_EXPEDIENTE)
 		Audio.reproducir("evidencia")
 		HUD.notificar("Evidencia obtenida: %s (+%d)" % [EVIDENCIA_EXPEDIENTE, GameState.PUNTOS_EXPEDIENTE], 3.5)
-	# Si el guardia lo ve después de esto, reaparece aquí y conserva el expediente.
 	_reaparicion = punto_archivos.global_position
 	GameState.guardar_punto_control(_reaparicion)
 	_actualizar_zonas()
@@ -229,7 +210,6 @@ func _alarma() -> void:
 	Audio.reproducir("alarma")
 	alerta = maxf(alerta, ALERTA_ALARMA)
 	await HUD.dialogo([HUD.linea("Mateo", "¡No era esa! Ese ruido... alguien viene.", RETRATO_MATEO_ASUSTADO, VOZ_MATEO)])
-	# El guardia sale al pasillo desde donde esté, entra por la puerta de los archiveros y revisa.
 	var camino: Array[Vector2] = [
 		Vector2(guardia.global_position.x, MapaArchivo.PASILLO_Y),
 		Vector2(MapaArchivo.PUERTA_ARCHIVOS_X, MapaArchivo.PASILLO_Y),
@@ -277,8 +257,6 @@ func _actualizar_zonas() -> void:
 	_zona_salida.texto = "Salir por la puerta de servicio" if con_expediente else "Puerta de servicio"
 
 
-# ---------------------------------------------------------------- Ayudantes
-
 func _zona(padre: Node2D, texto: String, accion: Callable) -> ZonaAccion:
 	var z := ZonaAccion.new()
 	z.texto = texto
@@ -298,7 +276,6 @@ func _preparar_camara() -> void:
 	camara.limit_bottom = int(MapaArchivo.TAM.y)
 
 
-## Luz alrededor de Mateo: el Archivo está a oscuras (CanvasModulate de la escena).
 func _preparar_luz() -> void:
 	var degradado := Gradient.new()
 	degradado.set_color(0, Color(1, 1, 1, 1))
@@ -320,13 +297,12 @@ func _preparar_luz() -> void:
 
 func _crear_velo() -> void:
 	var capa := CanvasLayer.new()
-	# Encima del mundo, debajo de la pausa (15), los resultados (19) y el Game Over (20).
 	capa.layer = 10
 	add_child(capa)
 	_velo = ColorRect.new()
 	_velo.color = Color(0, 0, 0, 1)
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_velo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	capa.add_child(_velo)
 
 
