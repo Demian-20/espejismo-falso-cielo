@@ -39,6 +39,8 @@ const PUNTOS_ESCAPAR_NARCO: int = 300
 const PUNTOS_PISTA: int = 75
 ## Puntos del Nivel 1, el Archivo (#77).
 const PUNTOS_EXPEDIENTE: int = 500
+## Puntos del Nivel 2, la bodega (#86).
+const PUNTOS_LIBRO: int = 500
 ## Bono por terminar el nivel sin que el guardia te viera.
 const PUNTOS_SIGILO: int = 300
 ## Se restan cada vez que el guardia ve a Mateo.
@@ -78,6 +80,9 @@ var dinero: int = DINERO_INICIAL:
 			dinero_cambio.emit(dinero)
 
 var evidencias: Array[String] = []
+
+## true cuando Mateo ya agarró el hacha de la bodega (#86).
+var tiene_hacha: bool = false
 
 ## true si Mateo le dio los $20 a Don Chente; decide el desenlace del callejón.
 var ayudo_a_chente: bool = false
@@ -172,6 +177,7 @@ func guardar_punto_control(posicion_jugador: Vector2 = Vector2.ZERO) -> void:
 		"dinero": dinero,
 		"evidencias": evidencias.duplicate(),
 		"ayudo_a_chente": ayudo_a_chente,
+		"tiene_hacha": tiene_hacha,
 		"etapa_prologo": etapa_prologo,
 		"npcs_hablados": _npcs_hablados.duplicate(),
 		"posicion": posicion_jugador,
@@ -208,6 +214,7 @@ func cargar_punto_control() -> Vector2:
 	evidencias.assign(p["evidencias"])
 	evidencias_cambio.emit(evidencias.duplicate())
 	ayudo_a_chente = p["ayudo_a_chente"]
+	tiene_hacha = p["tiene_hacha"]
 	etapa_prologo = p["etapa_prologo"]
 	_npcs_hablados.assign(p["npcs_hablados"])
 	if p["posicion"] != Vector2.ZERO:
@@ -232,6 +239,7 @@ func reiniciar() -> void:
 	evidencias.clear()
 	evidencias_cambio.emit(evidencias.duplicate())
 	ayudo_a_chente = false
+	tiene_hacha = false
 	etapa_prologo = Etapa.TARDE
 	_npcs_hablados.clear()
 	_punto_control.clear()

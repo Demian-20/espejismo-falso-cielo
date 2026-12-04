@@ -280,3 +280,22 @@ for k in range(3):
     s *= env(len(s), 0.005, 0.6)
     pulsos.append(np.concatenate([lowpass(s, 3500), np.zeros(int(SR * 0.06))]))
 guardar('alarma', np.concatenate(pulsos), -6)
+
+# ---------- Nivel 2: la bodega (#86) ----------
+# Hachazo: golpe seco y grave contra la madera, con un chasquido al principio.
+d = 0.28
+n = int(SR * d)
+golpe = tono(150 * np.exp(-t(d) * 9) + 60, d) * env(n, 0.001, 0.06)
+chasquido = highpass(ruido(d), 900) * env(n, 0.001, 0.018)
+madera = tono(420, d, 'tri') * env(n, 0.001, 0.03) * 0.4
+guardar('hachazo', lowpass(golpe + 0.7 * chasquido + madera, 5000), -4)
+
+# Tabla rota: varios crujidos seguidos y los pedazos que caen.
+d = 0.7
+rota = np.zeros(int(SR * d))
+for inicio, fuerza in ((0.0, 1.0), (0.05, 0.7), (0.11, 0.8), (0.24, 0.4), (0.33, 0.3), (0.45, 0.2)):
+    s = (highpass(ruido(0.12), 600) * env(int(SR * 0.12), 0.001, 0.025)
+         + tono(260 - 200 * inicio, 0.12, 'tri') * env(int(SR * 0.12), 0.001, 0.03)) * fuerza
+    p = int(SR * inicio)
+    rota[p:p + len(s)] += s
+guardar('tabla_rota', lowpass(rota, 4500), -4)

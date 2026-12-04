@@ -12,6 +12,9 @@ const DESCRIPCIONES := {
 	"Aviso interno del Archivo": "Aviso del pizarrón de la sala de juntas: los expedientes reservados van en el archivero C, bajo candado, y la combinación es el número de la denuncia.",
 	"Libro de registro de denuncias": "Registro de la oficina del director. La denuncia 0314, de una señora llamada Carmen por la desaparición de su hijo, está marcada como RESERVADA.",
 	"Expediente CONFIDENCIAL": "Expediente de la denuncia 0314 sacado del archivero C. Trae una lista de contactos e intermediarios, y todas las direcciones apuntan al mismo escondite.",
+	"Bitácora de entregas": "Cuaderno tirado junto a la camioneta de la bodega. Placas, horas y cuántos llegan en cada viaje. Nunca anota que alguien se vaya.",
+	"Recado de El Mochomo": "Recado pegado en el cuarto de descanso: 'El chavo de la plaza trae el expediente. Si se asoma, lo quiero vivo. El Mochomo.'",
+	"Libro de Pagos de El Güero": "Cuentas de la bodega firmadas por El Güero: policías, ministerios públicos y, cada mes, un pago para 'S. C., Palacio'. Es la prueba que no pueden tapar.",
 }
 
 var _lista: ItemList
