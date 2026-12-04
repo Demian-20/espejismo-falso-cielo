@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://22sj6x1m8lk0"]
 
-[ext_resource type="Script" path="res://acto_1_cierre.gd" id="1_6xc8d"]
+[ext_resource type="Script" path="res://scenes/nivel/acto_1_cierre.gd" id="1_6xc8d"]
 
 [node name="Acto1Cierre" type="Control"]
 layout_mode = 3

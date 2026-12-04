@@ -59,6 +59,8 @@ func _reproducir_secuencia() -> void:
 	_titulo.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_titulo.text = "ACTO 1\nVerdades de Papel"
 	_titulo.modulate.a = 0.0
+	# El título va sobre el telón negro; después regresa abajo para aparecer con la imagen (#89).
+	_titulo.move_to_front()
 	var tw := create_tween()
 	tw.tween_property(_titulo, "modulate:a", 1.0, 0.9)
 	await tw.finished
@@ -66,6 +68,7 @@ func _reproducir_secuencia() -> void:
 	var tw2 := create_tween()
 	tw2.tween_property(_titulo, "modulate:a", 0.0, 0.6)
 	await tw2.finished
+	_telon.move_to_front()
 
 	# Palacio Nacional por la mañana
 	_titulo.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
