@@ -1,6 +1,6 @@
 class_name Guardia
 extends Personaje
-## Guardia del Archivo (Nivel 1, #77): recorre una ruta fija y ve con un cono de visión.
+## Guardia del Archivo (Nivel 1, #77) y sicarios de la bodega (Nivel 2, #86): recorre una ruta fija y ve con un cono de visión.
 ##
 ## La ruta son los Marker2D hijos del nodo `ruta` (en orden, y al terminar vuelve al
 ## primero). Si un Marker2D tiene el metadato "mirar" ("arriba", "abajo", "izquierda" o

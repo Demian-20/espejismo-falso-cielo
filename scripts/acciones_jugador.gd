@@ -134,7 +134,7 @@ func _mirar_hacia(punto: Vector2) -> void:
 	else:
 		jugador.ultima_direccion = "abajo"
 		jugador.animacion.flip_h = false
-	jugador.animacion.play("idle_" + jugador.ultima_direccion)
+	jugador.animacion.play(jugador.prefijo_animacion + "idle_" + jugador.ultima_direccion)
 
 
 func _al_entrar_zona(area: Area2D) -> void:
