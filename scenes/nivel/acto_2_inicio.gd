@@ -24,6 +24,7 @@ var _telon: ColorRect
 
 func _ready() -> void:
 	HUD.mostrar_marcador(false)
+	GameState.guardar_punto_control(Vector2.ZERO)
 	Audio.musica("plaza_tarde")
 	_construir_ui()
 	await _reproducir_inicio()
@@ -63,6 +64,8 @@ func _reproducir_inicio() -> void:
 	# Título del Acto 2
 	_titulo.text = "ACTO 2\nHilos de Sangre"
 	_titulo.modulate.a = 0.0
+	# El título va sobre el telón negro; después regresa abajo para aparecer con la imagen (#89).
+	_titulo.move_to_front()
 	var tw := create_tween()
 	tw.tween_property(_titulo, "modulate:a", 1.0, 0.9)
 	await tw.finished
@@ -70,6 +73,7 @@ func _reproducir_inicio() -> void:
 	var tw2 := create_tween()
 	tw2.tween_property(_titulo, "modulate:a", 0.0, 0.6)
 	await tw2.finished
+	_telon.move_to_front()
 
 	# 1. Departamento de Mateo en Hermosillo + llamada de Valeria
 	_titulo.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -111,7 +115,22 @@ func _reproducir_inicio() -> void:
 	if ResourceLoader.exists(ESCENA_BODEGA):
 		get_tree().change_scene_to_file(ESCENA_BODEGA)
 	else:
-		print("Inicio del Acto 2 terminado (falta crear: ", ESCENA_BODEGA, ")")
+		await _continuara()
+
+
+## Mientras no exista la bodega (#86) se avisa y se regresa al menú, para no quedarse en negro.
+func _continuara() -> void:
+	_titulo.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_titulo.text = "Continuará..."
+	_titulo.modulate.a = 0.0
+	_titulo.visible = true
+	_titulo.move_to_front()
+	var tw := create_tween()
+	tw.tween_property(_titulo, "modulate:a", 1.0, 0.9)
+	tw.tween_interval(1.8)
+	tw.tween_property(_titulo, "modulate:a", 0.0, 0.6)
+	await tw.finished
+	HUD.salir()
 
 
 func _fundido(alpha_destino: float, duracion: float) -> void:
