@@ -45,7 +45,7 @@ const CAJAS: Array[Rect2] = [
 	Rect2(90, 480, 60, 70), Rect2(150, 522, 60, 28), Rect2(210, 480, 60, 70),
 	Rect2(320, 480, 180, 70), Rect2(811, 480, 59, 70),
 ]
-const CAMIONETA := Rect2(550, 480, 207, 70)
+const CAMIONETA := Rect2(550, 462, 207, 92)
 const MESAS: Array[Rect2] = [
 	# Herramientas: banco de trabajo y repisa
 	Rect2(36, 80, 110, 34), Rect2(228, 80, 72, 28),
@@ -68,6 +68,7 @@ func _ready() -> void:
 		# Debajo de lo que dibuja _draw() en el editor.
 		arte.z_index = -1
 		add_child(arte)
+		_crear_dinteles(textura)
 	if Engine.is_editor_hint():
 		return
 	var cuerpo := StaticBody2D.new()
@@ -79,6 +80,26 @@ func _ready() -> void:
 		forma.shape = rect
 		forma.position = r.get_center()
 		cuerpo.add_child(forma)
+
+
+func _crear_dinteles(textura: Texture2D) -> void:
+	var escala := TAM / textura.get_size()
+	for r: Rect2 in [
+		Rect2(134, 198, 60, 26),
+		Rect2(434, 198, 60, 26),
+		Rect2(754, 198, 60, 26),
+	]:
+		var atlas := AtlasTexture.new()
+		atlas.atlas = textura
+		atlas.region = Rect2(r.position / escala, r.size / escala)
+		var dintel := Sprite2D.new()
+		dintel.texture = atlas
+		dintel.centered = false
+		dintel.position = r.position
+		dintel.scale = escala
+		dintel.z_as_relative = false
+		dintel.z_index = 5
+		add_child(dintel)
 
 
 ## Todo lo que tapa el paso y la vista de los sicarios.
