@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3 uid="uid://bxe0p55rtulio"]
 
 [ext_resource type="Script" path="res://scripts/nivel/bodega.gd" id="1_bodega"]
 [ext_resource type="Script" path="res://scripts/nivel/mapa_bodega.gd" id="2_mapa"]
@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://scripts/objeto_examinable.gd" id="8_examinable"]
 [ext_resource type="Texture2D" uid="uid://dfpvycafcu6qw" path="res://assets/retratos/mateo_confundido.png" id="9_mateo"]
 [ext_resource type="Script" path="res://scripts/nivel/tablas.gd" id="10_tablas"]
-[ext_resource type="Texture2D" path="res://assets/pistas/hacha.png" id="11_hacha"]
+[ext_resource type="Texture2D" uid="uid://cfnq337fa7ode" path="res://assets/pistas/hacha.png" id="11_hacha"]
 [ext_resource type="Texture2D" uid="uid://k1rwv5km3fe1" path="res://assets/pistas/destello.png" id="12_destello"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sicario"]
