@@ -56,6 +56,8 @@ func _reproducir_cierre() -> void:
 	# 1. Mateo revisa la lista impresa del expediente 0314 frente al Palacio de Hermosillo
 	_imagen.texture = IMG_LISTA
 	await _fundido(0.0, 0.8)
+	await get_tree().create_timer(1.5).timeout
+	get_tree().change_scene_to_file("res://scenes/nivel/acto_2_inicio.tscn")
 
 	await HUD.dialogo([
 		HUD.linea("", "[i][color=#b0b5c4]A unas cuadras del Archivo, Mateo revisa las hojas del expediente bajo un farol.[/color][/i]", null, VOZ_NARRADOR),
