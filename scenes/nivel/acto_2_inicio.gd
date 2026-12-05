@@ -1,7 +1,9 @@
 extends Control
 
 const IMG_DEPA := preload("res://assets/acto2/depa_hermosillo.jpg")
+const IMG_EXPEDIENTE := preload("res://assets/acto2/mateo_leyendo_expediente.jpg")
 const IMG_MANANERA := preload("res://assets/acto2/mananera_archivo.jpg")
+const ESCENA_CUARTO_ACTO2 := "res://scenes/nivel/cuarto_mateo_acto2.tscn"
 const ESCENA_BODEGA := "res://scenes/nivel/bodega.tscn"
 
 const RETRATO_MATEO := "res://assets/retratos/mateo_normal.png"
@@ -64,7 +66,6 @@ func _reproducir_inicio() -> void:
 	# Título del Acto 2
 	_titulo.text = "ACTO 2\nHilos de Sangre"
 	_titulo.modulate.a = 0.0
-	# El título va sobre el telón negro; después regresa abajo para aparecer con la imagen (#89).
 	_titulo.move_to_front()
 	var tw := create_tween()
 	tw.tween_property(_titulo, "modulate:a", 1.0, 0.9)
@@ -75,7 +76,7 @@ func _reproducir_inicio() -> void:
 	await tw2.finished
 	_telon.move_to_front()
 
-	# 1. Departamento de Mateo en Hermosillo + llamada de Valeria
+	# 1. Fachada del departamento de Mateo en Hermosillo
 	_titulo.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_titulo.offset_top = 42
 	_titulo.modulate.a = 1.0
@@ -84,23 +85,37 @@ func _reproducir_inicio() -> void:
 	await _fundido(0.0, 0.8)
 
 	await HUD.dialogo([
-		HUD.linea("", "[i][color=#b0b5c4]A la mañana siguiente, Mateo revisa las hojas del expediente 0314 sobre la mesa de su departamento.[/color][/i]", null, VOZ_NARRADOR),
+		HUD.linea("", "[i][color=#b0b5c4]A la mañana siguiente, Mateo revisa las hojas del expediente 0314 en el escritorio de su cuarto.[/color][/i]", null, VOZ_NARRADOR),
+	])
+
+	# 2. POV de Mateo leyendo el expediente 0314
+	await _fundido(1.0, 0.45)
+	_titulo.visible = false
+	_imagen.texture = IMG_EXPEDIENTE
+	await _fundido(0.0, 0.6)
+
+	await HUD.dialogo([
 		HUD.linea("Mateo", "Todos los nombres de la lista terminan en esa bodega a las orillas de Hermosillo... pero todavía falta ver quién les paga.", RETRATO_MATEO, VOZ_MATEO),
 	])
 
+	# Tono y aviso de llamada entrante de Valeria
 	Audio.reproducir("vibracion")
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.35).timeout
+	Audio.reproducir("notificacion")
+	await get_tree().create_timer(0.45).timeout
+	Audio.reproducir("vibracion")
+	await get_tree().create_timer(0.35).timeout
 	Audio.reproducir("notificacion")
 
 	await HUD.dialogo([
+		HUD.linea("", "[i][color=#b0b5c4]El celular vibra y suena sobre el escritorio. Llamada entrante: Valeria.[/color][/i]", null, VOZ_NARRADOR),
 		HUD.linea("Valeria", "¡Mateo! Prende la tele ahorita mismo, están pasando la mañanera y mencionaron el Archivo Municipal.", RETRATO_VALERIA_ASUSTADA, VOZ_VALERIA),
 		HUD.linea("Mateo", "¿Qué? ¿Ya se dieron cuenta de que falta el expediente?", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
 		HUD.linea("Valeria", "Escúchala tú mismo... además mi amigo del periódico dejó de contestarme desde anoche.", RETRATO_VALERIA_SERIA, VOZ_VALERIA),
 	])
 
-	# 2. Transmisión de Sofía Castellanos tapando lo del Archivo
+	# 3. Transmisión de Sofía Castellanos tapando lo del Archivo
 	await _fundido(1.0, 0.5)
-	_titulo.visible = false
 	_imagen.texture = IMG_MANANERA
 	await _fundido(0.0, 0.7)
 
@@ -112,13 +127,14 @@ func _reproducir_inicio() -> void:
 	])
 
 	await _fundido(1.0, 0.8)
-	if ResourceLoader.exists(ESCENA_BODEGA):
+	if ResourceLoader.exists(ESCENA_CUARTO_ACTO2):
+		get_tree().change_scene_to_file(ESCENA_CUARTO_ACTO2)
+	elif ResourceLoader.exists(ESCENA_BODEGA):
 		get_tree().change_scene_to_file(ESCENA_BODEGA)
 	else:
 		await _continuara()
 
 
-## Mientras no exista la bodega (#86) se avisa y se regresa al menú, para no quedarse en negro.
 func _continuara() -> void:
 	_titulo.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_titulo.text = "Continuará..."
