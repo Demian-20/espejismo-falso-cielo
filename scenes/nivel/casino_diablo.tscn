@@ -1,0 +1,211 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/nivel/casino_diablo.gd" id="1_casino"]
+[ext_resource type="Script" path="res://scripts/nivel/mapa_casino.gd" id="2_mapa"]
+[ext_resource type="PackedScene" uid="uid://capg043u75iy1" path="res://scenes/jugador.tscn" id="3_jugador"]
+[ext_resource type="Script" path="res://scripts/guardia.gd" id="4_guardia"]
+[ext_resource type="SpriteFrames" uid="uid://cc7u5kexlkrsx" path="res://assets/personajes/narco/narco.tres" id="5_frames"]
+[ext_resource type="Script" path="res://scripts/nivel/pista.gd" id="6_pista"]
+[ext_resource type="Texture2D" uid="uid://b2p6klanstxva" path="res://assets/pistas/nota.png" id="7_nota"]
+[ext_resource type="Script" path="res://scripts/objeto_examinable.gd" id="8_examinable"]
+[ext_resource type="Texture2D" uid="uid://dfpvycafcu6qw" path="res://assets/retratos/mateo_confundido.png" id="9_mateo"]
+[ext_resource type="Script" path="res://scripts/nivel/fuego.gd" id="10_fuego"]
+[ext_resource type="Script" path="res://scripts/nivel/seguidor.gd" id="11_seguidor"]
+[ext_resource type="SpriteFrames" path="res://assets/personajes/antonio/antonio.tres" id="12_antonio"]
+[ext_resource type="Texture2D" path="res://assets/pistas/libro.png" id="13_libro"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sicario"]
+size = Vector2(14, 6)
+
+[node name="Casino" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_casino")
+
+[node name="Mapa" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("2_mapa")
+
+[node name="Oscuridad" type="CanvasModulate" parent="."]
+color = Color(0.42, 0.34, 0.38, 1)
+
+[node name="Inicio" type="Marker2D" parent="."]
+position = Vector2(200, 168)
+
+[node name="PuntoAntonio" type="Marker2D" parent="."]
+position = Vector2(262, 162)
+
+[node name="PuntoLibro" type="Marker2D" parent="."]
+position = Vector2(800, 172)
+
+[node name="Ruta1" type="Node2D" parent="."]
+
+[node name="P0" type="Marker2D" parent="Ruta1"]
+position = Vector2(280, 420)
+metadata/mirar = "arriba"
+
+[node name="P1" type="Marker2D" parent="Ruta1"]
+position = Vector2(680, 420)
+metadata/mirar = "arriba"
+
+[node name="P2" type="Marker2D" parent="Ruta1"]
+position = Vector2(680, 290)
+metadata/mirar = "abajo"
+
+[node name="P3" type="Marker2D" parent="Ruta1"]
+position = Vector2(680, 420)
+metadata/mirar = "izquierda"
+
+[node name="Ruta2" type="Node2D" parent="."]
+
+[node name="P0" type="Marker2D" parent="Ruta2"]
+position = Vector2(130, 560)
+metadata/mirar = "derecha"
+
+[node name="P1" type="Marker2D" parent="Ruta2"]
+position = Vector2(420, 560)
+metadata/mirar = "abajo"
+
+[node name="Fuegos" type="Node2D" parent="."]
+z_index = -5
+
+[node name="SalonIzquierda" type="Node2D" parent="Fuegos"]
+position = Vector2(140, 485)
+script = ExtResource("10_fuego")
+tam = Vector2(50, 40)
+
+[node name="SalonCentro" type="Node2D" parent="Fuegos"]
+position = Vector2(522, 345)
+script = ExtResource("10_fuego")
+tam = Vector2(44, 40)
+
+[node name="Interrogatorio" type="Node2D" parent="Fuegos"]
+position = Vector2(366, 170)
+script = ExtResource("10_fuego")
+tam = Vector2(36, 30)
+
+[node name="Barra" type="Node2D" parent="Fuegos"]
+position = Vector2(606, 180)
+script = ExtResource("10_fuego")
+tam = Vector2(40, 26)
+
+[node name="PasilloArriba" type="Node2D" parent="Fuegos"]
+position = Vector2(480, 290)
+script = ExtResource("10_fuego")
+tam = Vector2(48, 44)
+intermitente = true
+encendido = 1.8
+apagado = 1.6
+
+[node name="Columna280" type="Node2D" parent="Fuegos"]
+position = Vector2(280, 490)
+script = ExtResource("10_fuego")
+tam = Vector2(40, 44)
+intermitente = true
+encendido = 1.8
+apagado = 1.8
+fase = 0.9
+
+[node name="TechoArriba" type="Node2D" parent="Fuegos" groups=["extiende"]]
+position = Vector2(620, 290)
+script = ExtResource("10_fuego")
+tam = Vector2(48, 44)
+
+[node name="TechoColumna680" type="Node2D" parent="Fuegos" groups=["extiende"]]
+position = Vector2(680, 490)
+script = ExtResource("10_fuego")
+tam = Vector2(40, 50)
+
+[node name="TechoColumna870" type="Node2D" parent="Fuegos" groups=["extiende"]]
+position = Vector2(870, 490)
+script = ExtResource("10_fuego")
+tam = Vector2(40, 44)
+intermitente = true
+encendido = 2.0
+apagado = 1.5
+
+[node name="Jugador" parent="." instance=ExtResource("3_jugador")]
+position = Vector2(200, 168)
+
+[node name="Antonio" type="Node2D" parent="."]
+position = Vector2(262, 162)
+script = ExtResource("11_seguidor")
+cuadros = ExtResource("12_antonio")
+
+[node name="Sicario1" type="CharacterBody2D" parent="."]
+position = Vector2(280, 420)
+collision_layer = 2
+script = ExtResource("4_guardia")
+ruta = NodePath("../Ruta1")
+nombre_mostrado = "Sicario"
+velocidad_base = 70.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Sicario1"]
+modulate = Color(0.86, 0.86, 0.94, 1)
+position = Vector2(0, -18)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("5_frames")
+animation = &"idle_abajo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sicario1"]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_sicario")
+
+[node name="Sicario2" type="CharacterBody2D" parent="."]
+position = Vector2(130, 560)
+collision_layer = 2
+script = ExtResource("4_guardia")
+ruta = NodePath("../Ruta2")
+nombre_mostrado = "Sicario"
+velocidad_base = 70.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Sicario2"]
+modulate = Color(1, 0.82, 0.74, 1)
+position = Vector2(0, -18)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("5_frames")
+animation = &"idle_abajo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sicario2"]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_sicario")
+
+[node name="Objetos" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Libro" type="Sprite2D" parent="Objetos"]
+position = Vector2(862, 146)
+texture = ExtResource("13_libro")
+offset = Vector2(0, -6)
+
+[node name="Salida" type="Node2D" parent="Objetos"]
+position = Vector2(480, 592)
+
+[node name="Ficha" type="Node2D" parent="Objetos"]
+position = Vector2(320, 150)
+script = ExtResource("6_pista")
+evidencia = "Ficha con tu foto"
+textura = ExtResource("7_nota")
+pensamiento = "Mi foto, mi nombre y la dirección de mi depa. Abajo, con pluma: \"Que lo traiga el Mochomo, que a él sí le abre\"... Por eso Antonio."
+
+[node name="Nomina" type="Node2D" parent="Objetos"]
+position = Vector2(776, 136)
+script = ExtResource("6_pista")
+evidencia = "Nómina del casino"
+textura = ExtResource("7_nota")
+pensamiento = "Una lista de pagos semanales. Hasta abajo: \"Mochomo, mandadero, $3,000\". Tres mil pesos a la semana... eso valía yo."
+
+[node name="Silla" type="Node2D" parent="Objetos"]
+position = Vector2(200, 140)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar la silla"
+lineas = Array[String](["La silla donde me tenían. Las cuerdas están cortadas... alguien las cortó antes de que despertara."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 22.0
+
+[node name="Mostrador" type="Node2D" parent="Objetos"]
+position = Vector2(690, 156)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar el mostrador"
+lineas = Array[String](["Botellas reventadas por el calor y fichas de apuestas regadas. Aquí se lavaba el dinero de El Güero."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 22.0
