@@ -1,11 +1,11 @@
-[gd_resource type="SpriteFrames" load_steps=25 format=3]
+[gd_resource type="SpriteFrames" load_steps=25 format=3 uid="uid://yeoubv5oqg2c"]
 
-[ext_resource type="Texture2D" path="res://assets/personajes/antonio/idle_abajo.png" id="1"]
-[ext_resource type="Texture2D" path="res://assets/personajes/antonio/idle_arriba.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/personajes/antonio/idle_lado.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/personajes/antonio/walk_abajo.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/personajes/antonio/walk_arriba.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/personajes/antonio/walk_lado.png" id="6"]
+[ext_resource type="Texture2D" uid="uid://b5eoqgjr78oy7" path="res://assets/personajes/antonio/idle_abajo.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://c4bq5noh6f775" path="res://assets/personajes/antonio/idle_arriba.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://6qfs6yj72g1p" path="res://assets/personajes/antonio/idle_lado.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://e4qejiogr4nw" path="res://assets/personajes/antonio/walk_abajo.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://idwql07y51wk" path="res://assets/personajes/antonio/walk_arriba.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://q0t03ajyp0nt" path="res://assets/personajes/antonio/walk_lado.png" id="6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1"]
 atlas = ExtResource("1")

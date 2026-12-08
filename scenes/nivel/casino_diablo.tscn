@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3 uid="uid://cqp4r5rjhhbdh"]
 
 [ext_resource type="Script" path="res://scripts/nivel/casino_diablo.gd" id="1_casino"]
 [ext_resource type="Script" path="res://scripts/nivel/mapa_casino.gd" id="2_mapa"]
@@ -11,8 +11,8 @@
 [ext_resource type="Texture2D" uid="uid://dfpvycafcu6qw" path="res://assets/retratos/mateo_confundido.png" id="9_mateo"]
 [ext_resource type="Script" path="res://scripts/nivel/fuego.gd" id="10_fuego"]
 [ext_resource type="Script" path="res://scripts/nivel/seguidor.gd" id="11_seguidor"]
-[ext_resource type="SpriteFrames" path="res://assets/personajes/antonio/antonio.tres" id="12_antonio"]
-[ext_resource type="Texture2D" path="res://assets/pistas/libro.png" id="13_libro"]
+[ext_resource type="SpriteFrames" uid="uid://yeoubv5oqg2c" path="res://assets/personajes/antonio/antonio.tres" id="12_antonio"]
+[ext_resource type="Texture2D" uid="uid://b6ypxc1qb5ogr" path="res://assets/pistas/libro.png" id="13_libro"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sicario"]
 size = Vector2(14, 6)
@@ -93,15 +93,12 @@ position = Vector2(480, 290)
 script = ExtResource("10_fuego")
 tam = Vector2(48, 44)
 intermitente = true
-encendido = 1.8
-apagado = 1.6
 
 [node name="Columna280" type="Node2D" parent="Fuegos"]
 position = Vector2(280, 490)
 script = ExtResource("10_fuego")
 tam = Vector2(40, 44)
 intermitente = true
-encendido = 1.8
 apagado = 1.8
 fase = 0.9
 
