@@ -1,15 +1,9 @@
 extends Node2D
 ## Nivel 3: El Casino del Diablo (#101).
 ##
-## Sigue justo después de acto_2_cierre: Mateo despierta frente a Antonio, forcejean, llegan
-## los demás sicarios prendiendo fuego al casino y Antonio decide ayudarlo. Antonio camina
-## detrás de Mateo todo el nivel.
-##
-## - Objetivo 1: recuperar el Libro de Pagos de la mesa de la barra.
-## - Objetivo 2: salir por la entrada principal (abajo).
-## - Los dos sicarios usan la vista de Guardia y la misma barra de ALERTA que la bodega.
-## - El fuego quema: -1 vida y Mateo regresa al último avance (inicio o libro). Al tomar el
-##   libro se cae parte del techo y el fuego se extiende (los fuegos del grupo "extiende").
+## Sigue justo después de acto_2_cierre: Mateo despierta frente a Antonio, conversan sobre la
+## Plaza Zaragoza y los levantones, forcejean, llegan los sicarios prendiendo fuego al casino
+## porque El Mochomo los traicionó, y Antonio ayuda a Mateo a escapar.
 
 const EVIDENCIA_LIBRO := "Libro de Pagos de El Güero"
 const EVIDENCIA_FICHA := "Ficha con tu foto"
@@ -17,29 +11,29 @@ const EVIDENCIA_NOMINA := "Nómina del casino"
 const PISTAS: Array[String] = [EVIDENCIA_FICHA, EVIDENCIA_NOMINA]
 
 const ESCENA_SIGUIENTE := "res://scenes/nivel/epilogo_final.tscn"
+const IMG_SALIDA_CHENTE := "res://assets/acto3/casino_salida_don_chente.jpg"
+const IMG_ANTONIO_ENTREGA := "res://assets/acto3/casino_antonio_entrega.jpg"
+
 const RETRATO_MATEO := "res://assets/retratos/mateo_normal.png"
 const RETRATO_MATEO_ASUSTADO := "res://assets/retratos/mateo_asustado.png"
 const RETRATO_MATEO_CONFUNDIDO := "res://assets/retratos/mateo_confundido.png"
 const RETRATO_MATEO_ENOJADO := "res://assets/retratos/mateo_enojado.png"
 const RETRATO_MATEO_HERIDO := "res://assets/retratos/mateo_herido.png"
+const RETRATO_MATEO_TRISTE := "res://assets/retratos/mateo_triste.png"
 const RETRATO_ANTONIO_SERIO := "res://assets/retratos/antonio_serio.png"
 const RETRATO_ANTONIO_TRISTE := "res://assets/retratos/antonio_triste.png"
 const RETRATO_ANTONIO_HERIDO := "res://assets/retratos/antonio_herido.png"
 const RETRATO_SICARIO := "res://assets/retratos/narco_enojado.png"
-const RETRATO_CHENTE := "res://assets/retratos/don_chente_hibrido_serio.png"
+
 const VOZ_MATEO := 0.98
 const VOZ_ANTONIO := 0.78
 const VOZ_SICARIO := 0.72
-const VOZ_CHENTE := 0.85
 const VOZ_NARRADOR := 1.15
 
-## Misma barra de ALERTA que la bodega.
 const ALERTA_SUBE := 1.0
 const ALERTA_CERCA := 1.5
 const ALERTA_BAJA := 0.3
-## Lo que sube la ALERTA cuando se cae el techo al tomar el libro.
 const ALERTA_DERRUMBE := 0.35
-## Puntos que se pierden cada vez que Mateo se quema.
 const PUNTOS_QUEMADURA := -100
 
 var alerta: float = 0.0
@@ -78,11 +72,9 @@ func _ready() -> void:
 
 	var reintento := GameState.escena_punto_control() == scene_file_path
 	if not reintento:
-		# Se lo quitaron al levantarlo: lo tiene que recuperar en la barra.
 		_quitar_libro()
 	var con_libro := GameState.tiene_evidencia(EVIDENCIA_LIBRO)
 	_reaparicion = punto_libro.global_position if con_libro else inicio.global_position
-	# Cada intento empieza con las vidas completas; retomarlo a la mitad quita el bono.
 	GameState.vidas = GameState.VIDAS_INICIALES
 	_bono_sigilo = not (reintento and con_libro)
 	GameState.guardar_punto_control(_reaparicion)
@@ -94,7 +86,6 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# Durante los diálogos todo se congela (los sicarios también se detienen).
 	if _atrapando or _terminado or HUD.esta_en_dialogo() or not jugador.puede_moverse:
 		return
 	for f in fuegos():
@@ -140,11 +131,10 @@ func _empezar(reintento: bool) -> void:
 		HUD.notificar("Objetivo: recupera el Libro de Pagos en la barra", 4.0)
 
 
-## "ACTO 3", el forcejeo con Antonio y el fuego.
+## "ACTO 3", conversación larga con Antonio (Plaza Zaragoza, levantones) y forcejeo.
 func _intro() -> void:
 	HUD.mostrar_marcador(false)
 	var capa := CanvasLayer.new()
-	# Encima del velo (10) para que el título se vea sobre negro; debajo de la pausa (15).
 	capa.layer = 11
 	add_child(capa)
 	var titulo := EstiloUI.etiqueta("ACTO 3\nEl Casino del Diablo", 34, Color.WHITE)
@@ -165,29 +155,33 @@ func _intro() -> void:
 	antonio.mirar("lado")
 	await _fundido(0.0, 0.9)
 	await HUD.dialogo([
-		HUD.linea("Mateo", "¡Tú me trajiste aquí! ¡Eres El Mochomo, Antonio! ¡Me vendiste!", RETRATO_MATEO_ENOJADO, VOZ_MATEO),
+		HUD.linea("Mateo", "No puedo creerlo... todo este tiempo eras tú, Antonio. ¿Por qué me trajiste aquí? ¿Por qué trabajas para ellos?", RETRATO_MATEO_HERIDO, VOZ_MATEO),
+		HUD.linea("Antonio", "Te lo advertí mil veces, Mateo. ¿Te acuerdas del día en la Plaza Zaragoza? Te tiré la indirecta para que te fueras porque sabía que esa noche iban a levantar gente por ahí.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
+		HUD.linea("Mateo", "¿Qué...? Entonces la persona que estaba esperando ese día...", RETRATO_MATEO_CONFUNDIDO, VOZ_MATEO),
+		HUD.linea("Antonio", "Probablemente se la llevaron, bro. La gente de El Güero desaparece a cualquiera que vea sus entregas, filtre algo o no quiera jalar con ellos... y luego entierran las denuncias en el Archivo.", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
+		HUD.linea("Antonio", "No tuve opción cuando me metieron en esto. Si me salía, iban contra mi familia. Pero cuando te mandaron levantar anoche, te escondí aquí en vez de tirarte en el monte.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
+		HUD.linea("Mateo", "¡Aun así firmabas sus órdenes, Antonio! ¡Gente como el hijo de Doña Carmen desapareció por culpa de esa red!", RETRATO_MATEO_ENOJADO, VOZ_MATEO),
 	])
 	jugador.puede_moverse = false
 	await _forcejeo()
 	await HUD.dialogo([
-		HUD.linea("Antonio", "¡Suéltame, bro! ¡Escúchame, carnal, escúchame!", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
-		HUD.linea("", "[i][color=#b0b5c4]Afuera rechinan llantas y se azotan puertas de camioneta. Por debajo de la puerta empieza a entrar humo.[/color][/i]", null, VOZ_NARRADOR),
-		HUD.linea("Sicario", "¡Préndanle a todo! ¡Que no quede nada del chavo ni del libro!", RETRATO_SICARIO, VOZ_SICARIO),
+		HUD.linea("Antonio", "¡Suéltame, bro! ¡Escúchame, ya sé que la regué, pero ahorita no es momento!", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
+		HUD.linea("", "[i][color=#b0b5c4]Afuera rechinan llantas y se azotan puertas de camioneta. Por debajo de la puerta empieza a entrar humo negro.[/color][/i]", null, VOZ_NARRADOR),
+		HUD.linea("Sicario", "¡El Mochomo nos traicionó! ¡Préndanle a todo, que no salgan vivos ni él ni el chavo!", RETRATO_SICARIO, VOZ_SICARIO),
 	])
 	jugador.puede_moverse = false
 	Audio.reproducir("tabla_rota")
 	await _sacudir(0.35)
 	await HUD.dialogo([
-		HUD.linea("Antonio", "Ya llegaron los demás... y no vienen por mí. Si te quedas aquí, te queman con todo y casino.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
-		HUD.linea("Antonio", "Tu libro lo dejaron en la barra, al otro lado del salón. Lo agarras y nos vamos por la entrada principal. Yo voy detrás de ti.", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
-		HUD.linea("Mateo", "No te creo nada... pero no tengo de otra. Camina.", RETRATO_MATEO_ENOJADO, VOZ_MATEO),
-		HUD.linea("Antonio", "Adentro se quedaron dos. Si te ven, nos cargó. Y no te metas al fuego: las brasas se avivan de repente.", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
+		HUD.linea("Antonio", "Se enteraron de que no te maté... vienen a quemarnos vivos con todo y libro.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
+		HUD.linea("Mateo", "Si salimos de esta, todavía puedes hacer lo correcto, Antonio. No dejes que sigan borrando gente.", RETRATO_MATEO_ENOJADO, VOZ_MATEO),
+		HUD.linea("Antonio", "...Tienes razón, carnal. Tu libro lo dejaron en la barra, al otro lado del salón. Lo agarras y nos vamos por la entrada principal. Voy detrás de ti.", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
+		HUD.linea("Antonio", "Adentro se quedaron dos. Si te ven, nos cargó. Y cuidado con el fuego: las brasas se avivan de repente.", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
 	])
 	jugador.puede_moverse = false
 	HUD.mostrar_marcador(true)
 
 
-## Mateo se le echa encima a Antonio y lo empuja contra la pared.
 func _forcejeo() -> void:
 	var desde := jugador.global_position
 	var hacia := antonio.global_position + Vector2(-22, 0)
@@ -227,7 +221,7 @@ func _atrapado() -> void:
 		HUD.linea("Sicario", "¡Ahí va el chavo! ¡Y el traidor viene con él!", RETRATO_SICARIO, VOZ_SICARIO),
 		HUD.linea("Mateo", "¡Nos vieron!", RETRATO_MATEO_ASUSTADO, VOZ_MATEO),
 	])
-	await _perder_vida("Los sicarios los agarraron entre el humo. Nadie supo que salieron vivos de la bodega.", "Te vieron.")
+	await _perder_vida("Los sicarios los agarraron entre el humo. Nadie supo que salieron vivos del casino.", "Te vieron.")
 
 
 func _quemado() -> void:
@@ -241,7 +235,6 @@ func _quemado() -> void:
 	await _perder_vida("El fuego te alcanzó. El casino se vino abajo con todo y el Libro de Pagos.", "Te quemaste.")
 
 
-## Quita una vida y regresa a Mateo (y a Antonio) al último avance, o muestra el Game Over.
 func _perder_vida(mensaje_game_over: String, aviso: String) -> void:
 	jugador.puede_moverse = false
 	antonio.siguiendo = false
@@ -266,7 +259,6 @@ func _perder_vida(mensaje_game_over: String, aviso: String) -> void:
 	_atrapando = false
 
 
-## Prende (o apaga) los fuegos que aparecen cuando se cae el techo.
 func _extender_fuego(extendido: bool) -> void:
 	for f in fuegos():
 		if f.is_in_group("extiende"):
@@ -285,7 +277,6 @@ func _usar_libro() -> void:
 	_reaparicion = punto_libro.global_position
 	GameState.guardar_punto_control(_reaparicion)
 	_actualizar_zonas()
-	# Se cae parte del techo y el fuego se extiende.
 	jugador.puede_moverse = false
 	Audio.reproducir("tabla_rota")
 	_extender_fuego(true)
@@ -304,7 +295,7 @@ func _usar_salida() -> void:
 	await _terminar()
 
 
-## El último cruce: Antonio cubre a Mateo en la puerta y afuera aparece Don Chente.
+## El último cruce: Antonio cubre a Mateo, huyen mientras las sombras atrapan a los sicarios y Antonio entrega la USB.
 func _terminar() -> void:
 	_terminado = true
 	jugador.puede_moverse = false
@@ -316,7 +307,6 @@ func _terminar() -> void:
 		HUD.linea("Antonio", "¡Mateo, agáchate!", RETRATO_ANTONIO_SERIO, VOZ_ANTONIO),
 	])
 	jugador.puede_moverse = false
-	# Antonio se le pone enfrente a Mateo.
 	var tw := create_tween()
 	tw.tween_property(antonio, "global_position", jugador.global_position + Vector2(0, 22), 0.2)
 	await tw.finished
@@ -325,14 +315,13 @@ func _terminar() -> void:
 	await _destello_rojo()
 	await _sacudir(0.3)
 	await HUD.dialogo([
-		HUD.linea("Antonio", "Agh... Ya me tocaba, carnal. Llévate el libro y no voltees.", RETRATO_ANTONIO_HERIDO, VOZ_ANTONIO),
-		HUD.linea("Mateo", "¡Antonio! ¡No, no, no! ¡Párate, nos vamos los dos!", RETRATO_MATEO_HERIDO, VOZ_MATEO),
-		HUD.linea("", "[i][color=#b0b5c4]Afuera, entre el humo, hay una figura con sombrero. Los sicarios que venían llegando se echan para atrás y huyen sin voltear.[/color][/i]", null, VOZ_NARRADOR),
-		HUD.linea("Don Chente", "Ya estuvo, muchacho. Esta noche nadie más se queda en este lugar.", RETRATO_CHENTE, VOZ_CHENTE),
-		HUD.linea("Mateo", "¿Don Chente...?", RETRATO_MATEO_HERIDO, VOZ_MATEO),
+		HUD.linea("Antonio", "Agh... Ya me tocaba, carnal. Agarra el libro y corre.", RETRATO_ANTONIO_HERIDO, VOZ_ANTONIO),
+		HUD.linea("Mateo", "¡Antonio! ¡Ni loco te dejo aquí adentro! ¡Apóyate en mí, salimos los dos!", RETRATO_MATEO_HERIDO, VOZ_MATEO),
 	])
 	jugador.puede_moverse = false
-	await _fundido(1.0, 1.2)
+
+	await _mostrar_cinematica_salida()
+
 	var pistas := 0
 	for p in PISTAS:
 		if GameState.tiene_evidencia(p):
@@ -352,6 +341,55 @@ func _terminar() -> void:
 	var resumen := "Vidas: %d de %d.  Evidencias: %d." % [GameState.vidas, GameState.VIDAS_INICIALES, GameState.evidencias.size()]
 	HUD.mostrar_resultados_nivel("FIN DEL NIVEL 3", "El Casino del Diablo", filas, resumen, maximo,
 		ESCENA_SIGUIENTE if ResourceLoader.exists(ESCENA_SIGUIENTE) else "")
+
+
+func _mostrar_cinematica_salida() -> void:
+	await _fundido(1.0, 0.8)
+	HUD.mostrar_marcador(false)
+	Audio.musica("plaza_noche")
+
+	var capa := CanvasLayer.new()
+	capa.layer = 5
+	add_child(capa)
+	var fondo := ColorRect.new()
+	fondo.color = Color.BLACK
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	capa.add_child(fondo)
+	var imagen := TextureRect.new()
+	imagen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	imagen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	imagen.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	capa.add_child(imagen)
+
+	# 1. Salida del Casino en llamas: huyen mientras las sombras atrapan a los sicarios
+	if ResourceLoader.exists(IMG_SALIDA_CHENTE):
+		imagen.texture = load(IMG_SALIDA_CHENTE)
+	await _fundido(0.0, 0.9)
+	await HUD.dialogo([
+		HUD.linea("", "[i][color=#b0b5c4]Afuera del casino en llamas, Mateo arrastra a Antonio herido lejos del derrumbe. En la oscuridad, sombras espesas brotan de la tierra y engullen a los sicarios que intentaban rodearlos.[/color][/i]", null, VOZ_NARRADOR),
+		HUD.linea("Antonio", "¿Qué... qué fue eso en la oscuridad, Mateo?! Los sicarios desaparecieron entre las sombras...", RETRATO_ANTONIO_HERIDO, VOZ_ANTONIO),
+		HUD.linea("Mateo", "Es Don Chente... no sé exactamente qué sea, pero otra vez nos acaba de salvar la vida. ¡Aguanta, ya casi llegamos al camino!", RETRATO_MATEO_HERIDO, VOZ_MATEO),
+	])
+	jugador.puede_moverse = false
+
+	# 2. En el camino: Antonio entrega la última prueba (USB) y decide entregarse
+	await _fundido(1.0, 0.8)
+	if ResourceLoader.exists(IMG_ANTONIO_ENTREGA):
+		imagen.texture = load(IMG_ANTONIO_ENTREGA)
+	await _fundido(0.0, 0.9)
+	await HUD.dialogo([
+		HUD.linea("", "[i][color=#b0b5c4]Más adelante sobre el camino de terracería, las torretas de la policía se acercan a lo lejos.[/color][/i]", null, VOZ_NARRADOR),
+		HUD.linea("Antonio", "Espera, bro... toma esto. Es una memoria con las grabaciones, rutas y nombres que guardé por si algún día iban contra mí.", RETRATO_ANTONIO_HERIDO, VOZ_ANTONIO),
+		HUD.linea("Antonio", "Con el Libro de Pagos y esto, no hay forma de que El Güero ni la presidenta se salven.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
+		HUD.linea("Mateo", "Antonio... ¿qué vas a hacer? ¡Vámonos antes de que lleguen!", RETRATO_MATEO_TRISTE, VOZ_MATEO),
+		HUD.linea("Antonio", "No, carnal. Yo me quedo y me entrego. Voy a declarar todo lo que hice y todo lo que sé... es lo único bueno que me queda por hacer.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
+		HUD.linea("Antonio", "Perdóname por traicionarte, amigo. Llévale todo a Valeria... y dile que me perdone también.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
+		HUD.linea("Mateo", "Aunque me duela todo lo que pasó... al final volviste a ser mi amigo, Antonio. No te voy a dejar solo en esto.", RETRATO_MATEO_TRISTE, VOZ_MATEO),
+	])
+	jugador.puede_moverse = false
+
+	await _fundido(1.0, 1.0)
+	capa.queue_free()
 
 
 func _quitar_libro() -> void:
@@ -388,7 +426,6 @@ func _preparar_camara() -> void:
 	camara.limit_bottom = int(MapaCasino.TAM.y)
 
 
-## Luz alrededor de Mateo: el casino está a oscuras, solo lo alumbra el fuego.
 func _preparar_luz() -> void:
 	var degradado := Gradient.new()
 	degradado.set_color(0, Color(1, 1, 1, 1))
@@ -410,7 +447,6 @@ func _preparar_luz() -> void:
 
 func _crear_velo() -> void:
 	var capa := CanvasLayer.new()
-	# Encima del mundo, debajo de la pausa (15), los resultados (19) y el Game Over (20).
 	capa.layer = 10
 	add_child(capa)
 	_velo = ColorRect.new()
