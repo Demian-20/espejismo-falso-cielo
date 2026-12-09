@@ -154,6 +154,14 @@ func _intro() -> void:
 
 	antonio.mirar("lado")
 	await _fundido(0.0, 0.9)
+	# Mateo mira hacia la derecha (a Antonio) y Antonio se voltea a la izquierda (a Mateo).
+	jugador.ultima_direccion = "lado"
+	jugador.animacion.flip_h = false
+	jugador.animacion.play("idle_lado")
+	var sprite_antonio := antonio.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite_antonio:
+		sprite_antonio.flip_h = true
+		sprite_antonio.play("idle_lado")
 	await HUD.dialogo([
 		HUD.linea("Mateo", "No puedo creerlo... todo este tiempo eras tú, Antonio. ¿Por qué me trajiste aquí? ¿Por qué trabajas para ellos?", RETRATO_MATEO_HERIDO, VOZ_MATEO),
 		HUD.linea("Antonio", "Te lo advertí mil veces, Mateo. ¿Te acuerdas del día en la Plaza Zaragoza? Te tiré la indirecta para que te fueras porque sabía que esa noche iban a levantar gente por ahí.", RETRATO_ANTONIO_TRISTE, VOZ_ANTONIO),
