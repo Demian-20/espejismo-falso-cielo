@@ -1,0 +1,195 @@
+[gd_scene load_steps=14 format=3 uid="uid://bxe0p55rtulio"]
+
+[ext_resource type="Script" path="res://scripts/nivel/bodega.gd" id="1_bodega"]
+[ext_resource type="Script" path="res://scripts/nivel/mapa_bodega.gd" id="2_mapa"]
+[ext_resource type="PackedScene" uid="uid://capg043u75iy1" path="res://scenes/jugador.tscn" id="3_jugador"]
+[ext_resource type="Script" path="res://scripts/guardia.gd" id="4_guardia"]
+[ext_resource type="SpriteFrames" uid="uid://cc7u5kexlkrsx" path="res://assets/personajes/narco/narco.tres" id="5_frames"]
+[ext_resource type="Script" path="res://scripts/nivel/pista.gd" id="6_pista"]
+[ext_resource type="Texture2D" uid="uid://b2p6klanstxva" path="res://assets/pistas/nota.png" id="7_nota"]
+[ext_resource type="Script" path="res://scripts/objeto_examinable.gd" id="8_examinable"]
+[ext_resource type="Texture2D" uid="uid://dfpvycafcu6qw" path="res://assets/retratos/mateo_confundido.png" id="9_mateo"]
+[ext_resource type="Script" path="res://scripts/nivel/tablas.gd" id="10_tablas"]
+[ext_resource type="Texture2D" uid="uid://cfnq337fa7ode" path="res://assets/pistas/hacha.png" id="11_hacha"]
+[ext_resource type="Texture2D" uid="uid://k1rwv5km3fe1" path="res://assets/pistas/destello.png" id="12_destello"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sicario"]
+size = Vector2(14, 6)
+
+[node name="Bodega" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_bodega")
+
+[node name="Mapa" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("2_mapa")
+
+[node name="Oscuridad" type="CanvasModulate" parent="."]
+color = Color(0.4, 0.4, 0.52, 1)
+
+[node name="Inicio" type="Marker2D" parent="."]
+position = Vector2(62, 578)
+
+[node name="PuntoHacha" type="Marker2D" parent="."]
+position = Vector2(110, 165)
+
+[node name="PuntoOficina" type="Marker2D" parent="."]
+position = Vector2(690, 170)
+
+[node name="Ruta1" type="Node2D" parent="."]
+
+[node name="P0" type="Marker2D" parent="Ruta1"]
+position = Vector2(525, 310)
+metadata/mirar = "abajo"
+
+[node name="P1" type="Marker2D" parent="Ruta1"]
+position = Vector2(295, 310)
+metadata/mirar = "arriba"
+
+[node name="P2" type="Marker2D" parent="Ruta1"]
+position = Vector2(295, 447)
+
+[node name="P3" type="Marker2D" parent="Ruta1"]
+position = Vector2(62, 447)
+metadata/mirar = "derecha"
+
+[node name="P4" type="Marker2D" parent="Ruta1"]
+position = Vector2(62, 310)
+
+[node name="P5" type="Marker2D" parent="Ruta1"]
+position = Vector2(164, 310)
+metadata/mirar = "arriba"
+
+[node name="Ruta2" type="Node2D" parent="."]
+
+[node name="P0" type="Marker2D" parent="Ruta2"]
+position = Vector2(897, 580)
+metadata/mirar = "izquierda"
+
+[node name="P1" type="Marker2D" parent="Ruta2"]
+position = Vector2(525, 580)
+metadata/mirar = "arriba"
+
+[node name="P2" type="Marker2D" parent="Ruta2"]
+position = Vector2(525, 447)
+
+[node name="P3" type="Marker2D" parent="Ruta2"]
+position = Vector2(784, 447)
+metadata/mirar = "abajo"
+
+[node name="P4" type="Marker2D" parent="Ruta2"]
+position = Vector2(784, 310)
+metadata/mirar = "arriba"
+
+[node name="P5" type="Marker2D" parent="Ruta2"]
+position = Vector2(897, 310)
+metadata/mirar = "abajo"
+
+[node name="Jugador" parent="." instance=ExtResource("3_jugador")]
+position = Vector2(62, 578)
+
+[node name="Sicario1" type="CharacterBody2D" parent="."]
+position = Vector2(525, 310)
+collision_layer = 2
+script = ExtResource("4_guardia")
+ruta = NodePath("../Ruta1")
+nombre_mostrado = "Sicario"
+velocidad_base = 70.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Sicario1"]
+modulate = Color(0.86, 0.86, 0.94, 1)
+position = Vector2(0, -18)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("5_frames")
+animation = &"idle_abajo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sicario1"]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_sicario")
+
+[node name="Sicario2" type="CharacterBody2D" parent="."]
+position = Vector2(897, 580)
+collision_layer = 2
+script = ExtResource("4_guardia")
+ruta = NodePath("../Ruta2")
+nombre_mostrado = "Sicario"
+velocidad_base = 70.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="Sicario2"]
+modulate = Color(1, 0.82, 0.74, 1)
+position = Vector2(0, -18)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("5_frames")
+animation = &"idle_abajo"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sicario2"]
+position = Vector2(0, -3)
+shape = SubResource("RectangleShape2D_sicario")
+
+[node name="Objetos" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Hacha" type="Sprite2D" parent="Objetos"]
+position = Vector2(75, 140)
+texture = ExtResource("11_hacha")
+offset = Vector2(0, -8)
+
+[node name="Destello" type="Sprite2D" parent="Objetos/Hacha"]
+position = Vector2(9, -19)
+texture = ExtResource("12_destello")
+
+[node name="Tablas" type="StaticBody2D" parent="Objetos"]
+position = Vector2(784, 278)
+script = ExtResource("10_tablas")
+
+[node name="Libro" type="Node2D" parent="Objetos"]
+position = Vector2(865, 158)
+
+[node name="Salida" type="Node2D" parent="Objetos"]
+position = Vector2(918, 447)
+
+[node name="Bitacora" type="Node2D" parent="Objetos"]
+position = Vector2(600, 472)
+script = ExtResource("6_pista")
+evidencia = "Bitácora de entregas"
+textura = ExtResource("7_nota")
+pensamiento = "Un cuaderno tirado junto a la camioneta: placas, horas y un número en cada renglón. \"Llegan 3. Llegan 2. Llega 1.\" Nunca dice que alguien se vaya..."
+
+[node name="Recado" type="Node2D" parent="Objetos"]
+position = Vector2(442, 150)
+script = ExtResource("6_pista")
+evidencia = "Recado de El Mochomo"
+textura = ExtResource("7_nota")
+pensamiento = "Un recado pegado con cinta: \"El chavo de la plaza trae el expediente. Si se asoma por aquí, lo quiero vivo. El Mochomo.\" ...¿Cómo saben que fui yo?"
+
+[node name="Camioneta" type="Node2D" parent="Objetos"]
+position = Vector2(700, 480)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar la camioneta"
+lineas = Array[String](["Una camioneta negra, sin placas. Igual a la que ronda la plaza en las noches."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 26.0
+
+[node name="Catre" type="Node2D" parent="Objetos"]
+position = Vector2(568, 186)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar el catre"
+lineas = Array[String](["Un catre, una cobija y tres celulares apagados. Ninguno parece ser de ellos."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 24.0
+
+[node name="CajaFuerte" type="Node2D" parent="Objetos"]
+position = Vector2(900, 118)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar la caja fuerte"
+lineas = Array[String](["Está abierta y vacía. Lo que importa lo dejaron en el escritorio."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 16.0
+
+[node name="CajasMarcadas" type="Node2D" parent="Objetos"]
+position = Vector2(205, 415)
+script = ExtResource("8_examinable")
+texto_aviso = "Revisar las cajas"
+lineas = Array[String](["Dicen \"Refacciones\", pero están clavadas por todos lados. Mejor no hago ruido."])
+retrato_mateo = ExtResource("9_mateo")
+radio = 24.0

@@ -256,3 +256,46 @@ T_MENU = t(L_MENU + 1.0)
 viento_menu = lowpass(lowpass(ruido(L_MENU + 1.0), 400), 400) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * T_MENU) ** 2) * 0.5
 mezcla = lowpass(guitarra, 5000) * 0.8 + lowpass(bajo, 600) * 0.7 + lowpass(pad, 900) + viento_menu
 guardar('menu', bucle(mezcla, cruce=1.0), -8, 'ambiente')
+
+# ---------- Nivel 1: el Archivo (#77) ----------
+# Candado: dos clics metálicos cortos, como al girar una rueda del candado.
+def clic(seg=0.05, f=3200):
+    n = int(SR * seg)
+    golpe = highpass(ruido(seg), 1800) * env(n, 0.001, 0.03)
+    metal = tono(f, seg) * env(n, 0.001, 0.02) * 0.4
+    return golpe + metal
+
+candado = np.zeros(int(SR * 0.22))
+for inicio, f in ((0.0, 3200), (0.09, 2600)):
+    s = clic(0.06, f)
+    p = int(SR * inicio)
+    candado[p:p + len(s)] += s
+guardar('candado', candado, -8)
+
+# Alarma: zumbador de dos tonos, tres pulsos, para la combinación incorrecta.
+pulsos = []
+for k in range(3):
+    f = 880 if k % 2 == 0 else 660
+    s = tono(f, 0.22, 'square') * 0.5 + tono(f / 2, 0.22, 'square') * 0.3
+    s *= env(len(s), 0.005, 0.6)
+    pulsos.append(np.concatenate([lowpass(s, 3500), np.zeros(int(SR * 0.06))]))
+guardar('alarma', np.concatenate(pulsos), -6)
+
+# ---------- Nivel 2: la bodega (#86) ----------
+# Hachazo: golpe seco y grave contra la madera, con un chasquido al principio.
+d = 0.28
+n = int(SR * d)
+golpe = tono(150 * np.exp(-t(d) * 9) + 60, d) * env(n, 0.001, 0.06)
+chasquido = highpass(ruido(d), 900) * env(n, 0.001, 0.018)
+madera = tono(420, d, 'tri') * env(n, 0.001, 0.03) * 0.4
+guardar('hachazo', lowpass(golpe + 0.7 * chasquido + madera, 5000), -4)
+
+# Tabla rota: varios crujidos seguidos y los pedazos que caen.
+d = 0.7
+rota = np.zeros(int(SR * d))
+for inicio, fuerza in ((0.0, 1.0), (0.05, 0.7), (0.11, 0.8), (0.24, 0.4), (0.33, 0.3), (0.45, 0.2)):
+    s = (highpass(ruido(0.12), 600) * env(int(SR * 0.12), 0.001, 0.025)
+         + tono(260 - 200 * inicio, 0.12, 'tri') * env(int(SR * 0.12), 0.001, 0.03)) * fuerza
+    p = int(SR * inicio)
+    rota[p:p + len(s)] += s
+guardar('tabla_rota', lowpass(rota, 4500), -4)

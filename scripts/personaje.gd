@@ -9,6 +9,8 @@ extends CharacterBody2D
 var velocidad: float
 var direccion_mirada: Vector2 = Vector2.DOWN
 var ultima_direccion: String = "abajo"
+## Va antes de "idle_" y "walk_" para usar otra versión del personaje (por ejemplo, "hacha_").
+var prefijo_animacion: String = ""
 
 @onready var animacion: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -27,7 +29,7 @@ func mover(direccion: Vector2) -> void:
 ## Elige la animación según la dirección; la vista de lado se espeja hacia la izquierda.
 func actualizar_animacion(direccion: Vector2) -> void:
 	if direccion == Vector2.ZERO:
-		animacion.play("idle_" + ultima_direccion)
+		animacion.play(prefijo_animacion + "idle_" + ultima_direccion)
 		return
 	direccion_mirada = direccion
 	if direccion.x != 0.0:
@@ -39,4 +41,4 @@ func actualizar_animacion(direccion: Vector2) -> void:
 	else:
 		ultima_direccion = "abajo"
 		animacion.flip_h = false
-	animacion.play("walk_" + ultima_direccion)
+	animacion.play(prefijo_animacion + "walk_" + ultima_direccion)

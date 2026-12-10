@@ -37,6 +37,14 @@ const PUNTOS_AYUDAR_CHENTE: int = 250
 const PUNTOS_HABLAR_NPC: int = 50
 const PUNTOS_ESCAPAR_NARCO: int = 300
 const PUNTOS_PISTA: int = 75
+## Puntos del Nivel 1, el Archivo (#77).
+const PUNTOS_EXPEDIENTE: int = 500
+## Puntos del Nivel 2, la bodega (#86).
+const PUNTOS_LIBRO: int = 500
+## Bono por terminar el nivel sin que el guardia te viera.
+const PUNTOS_SIGILO: int = 300
+## Se restan cada vez que el guardia ve a Mateo.
+const PUNTOS_DETECCION: int = -150
 ## Pistas opcionales escondidas en la plaza.
 const TOTAL_PISTAS: int = 3
 ## Personas de la plaza con las que se puede hablar (Don Chente, Doña Carmen y Cárdenas).
@@ -73,6 +81,9 @@ var dinero: int = DINERO_INICIAL:
 
 var evidencias: Array[String] = []
 
+## true cuando Mateo ya agarró el hacha de la bodega (#86).
+var tiene_hacha: bool = false
+
 ## true si Mateo le dio los $20 a Don Chente; decide el desenlace del callejón.
 var ayudo_a_chente: bool = false
 
@@ -85,6 +96,9 @@ var etapa_prologo: int = Etapa.TARDE:
 ## true cuando ya sonaron las llamadas de Valeria y Antonio al llegar a la plaza (#15).
 ## No se reinicia al reintentar, solo con una partida nueva.
 var llamadas_iniciales_vistas: bool = false
+
+## Igual, pero para las llamadas del cuarto de Mateo en el Acto 1 (#82).
+var llamadas_cuarto_vistas: bool = false
 
 ## NPCs con los que ya se habló, para dar los +50 puntos solo la primera vez.
 var _npcs_hablados: Array[String] = []
@@ -163,6 +177,7 @@ func guardar_punto_control(posicion_jugador: Vector2 = Vector2.ZERO) -> void:
 		"dinero": dinero,
 		"evidencias": evidencias.duplicate(),
 		"ayudo_a_chente": ayudo_a_chente,
+		"tiene_hacha": tiene_hacha,
 		"etapa_prologo": etapa_prologo,
 		"npcs_hablados": _npcs_hablados.duplicate(),
 		"posicion": posicion_jugador,
@@ -199,6 +214,7 @@ func cargar_punto_control() -> Vector2:
 	evidencias.assign(p["evidencias"])
 	evidencias_cambio.emit(evidencias.duplicate())
 	ayudo_a_chente = p["ayudo_a_chente"]
+	tiene_hacha = p["tiene_hacha"]
 	etapa_prologo = p["etapa_prologo"]
 	_npcs_hablados.assign(p["npcs_hablados"])
 	if p["posicion"] != Vector2.ZERO:
@@ -223,6 +239,7 @@ func reiniciar() -> void:
 	evidencias.clear()
 	evidencias_cambio.emit(evidencias.duplicate())
 	ayudo_a_chente = false
+	tiene_hacha = false
 	etapa_prologo = Etapa.TARDE
 	_npcs_hablados.clear()
 	_punto_control.clear()
@@ -233,6 +250,7 @@ func reiniciar() -> void:
 func nueva_partida() -> void:
 	reiniciar()
 	llamadas_iniciales_vistas = false
+	llamadas_cuarto_vistas = false
 
 
 ## Solo se puede guardar de tarde, mientras Mateo explora la plaza.
@@ -247,8 +265,9 @@ func hay_partida_guardada() -> bool:
 
 ## Guarda la partida en disco con la escena y la posición del jugador.
 ## Regresa false si no se puede guardar en este momento o si falló el archivo.
-func guardar_partida(escena: String, posicion_jugador: Vector2) -> bool:
-	if not puede_guardar() or escena == "":
+## La libreta del cuarto guarda aunque ya no sea de tarde en la plaza (#82).
+func guardar_partida(escena: String, posicion_jugador: Vector2, en_libreta: bool = false) -> bool:
+	if not (en_libreta or puede_guardar()) or escena == "":
 		return false
 	var datos := {
 		"version": 1,
@@ -263,6 +282,7 @@ func guardar_partida(escena: String, posicion_jugador: Vector2) -> bool:
 		"etapa_prologo": etapa_prologo,
 		"npcs_hablados": _npcs_hablados.duplicate(),
 		"llamadas_iniciales_vistas": llamadas_iniciales_vistas,
+		"llamadas_cuarto_vistas": llamadas_cuarto_vistas,
 	}
 	var archivo := FileAccess.open(RUTA_PARTIDA, FileAccess.WRITE)
 	if archivo == null:
@@ -297,6 +317,7 @@ func cargar_partida() -> String:
 	for n in hablados:
 		_npcs_hablados.append(str(n))
 	llamadas_iniciales_vistas = bool(datos.get("llamadas_iniciales_vistas", true))
+	llamadas_cuarto_vistas = bool(datos.get("llamadas_cuarto_vistas", false))
 	var p: Array = datos.get("posicion", [0, 0])
 	var posicion := Vector2(float(p[0]), float(p[1]))
 	if posicion != Vector2.ZERO:

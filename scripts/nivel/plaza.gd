@@ -7,8 +7,34 @@ const VOZ_MATEO := 0.98
 const VOZ_VALERIA := 1.32
 const VOZ_ANTONIO := 0.78
 
+## Hasta dónde llega la cámara: el arte de la plaza sin el archivo de la izquierda.
+## Así nunca se ve el negro de afuera del mapa ni lo que no es la plaza.
+const LIMITES_CAMARA := Rect2i(700, 0, 2052, 1536)
+## Paredes del borde del mapa (en scenes/nivel/colisiones.tscn): si Mateo se empuja contra
+## una de estas, dice que mejor no se va y se regresa unos pasos.
+const BORDES := [
+	"CollisionShape2D", "CollisionShape2D2", "CollisionShape2D3", "CollisionShape2D12",
+	"CollisionShape2D20", "CollisionShape2D21", "CollisionShape2D29", "CollisionShape2D30",
+]
+## Cuánto tiempo tiene que empujar contra el borde antes de que salga el mensaje.
+const TIEMPO_EMPUJANDO := 0.3
+## Cuántos pixeles se regresa Mateo después del mensaje.
+const PASOS_ATRAS := 40.0
+const MENSAJES_BORDE := [
+	"Mejor no me alejo de la plaza... todavía estoy esperando.",
+	"No, si me voy ahorita y llega, me la voy a perder. Me quedo por aquí.",
+	"Por ahí ya no hay nada que hacer. Mejor me regreso a la plaza.",
+]
+
+@onready var _jugador: Jugador = $Jugador
+@onready var _paredes: Node = get_node_or_null("Colisiones/Paredes")
+var _empujando := 0.0
+var _regresando := false
+var _mensaje := 0
+
 
 func _ready() -> void:
+	_fijar_camara()
 	GameState.etapa_cambio.connect(_al_cambiar_etapa)
 	_al_cambiar_etapa(GameState.etapa_prologo)
 	if not GameState.llamadas_iniciales_vistas:
@@ -73,3 +99,62 @@ func _reproducir_llamadas_iniciales() -> void:
 	])
 	
 	HUD.mostrar_marcador(true)
+
+
+func _fijar_camara() -> void:
+	var camara := _jugador.get_node_or_null("Camera2D") as Camera2D
+	if camara == null:
+		return
+	camara.limit_left = LIMITES_CAMARA.position.x
+	camara.limit_top = LIMITES_CAMARA.position.y
+	camara.limit_right = LIMITES_CAMARA.end.x
+	camara.limit_bottom = LIMITES_CAMARA.end.y
+	camara.reset_smoothing()
+
+
+func _physics_process(delta: float) -> void:
+	if _paredes == null or _regresando or not _jugador.puede_moverse or HUD.esta_en_dialogo():
+		_empujando = 0.0
+		return
+	var normal := _choque_con_borde()
+	if normal == Vector2.ZERO:
+		_empujando = 0.0
+		return
+	_empujando += delta
+	if _empujando >= TIEMPO_EMPUJANDO:
+		_empujando = 0.0
+		_regresar(normal)
+
+
+## La normal del choque si en el último movimiento Mateo se topó con una pared del borde.
+func _choque_con_borde() -> Vector2:
+	# Al empujar contra la pared la velocidad queda en cero, así que se usa lo que presiona.
+	var empuje := _jugador._obtener_direccion_input()
+	if empuje == Vector2.ZERO:
+		return Vector2.ZERO
+	for i in _jugador.get_slide_collision_count():
+		var choque := _jugador.get_slide_collision(i)
+		var forma := choque.get_collider_shape() as Node
+		if forma != null and forma.get_parent() == _paredes and String(forma.name) in BORDES and empuje.dot(choque.get_normal()) < 0.0:
+			return choque.get_normal()
+	return Vector2.ZERO
+
+
+## Mateo dice que mejor no se va y camina unos pasos de regreso.
+func _regresar(normal: Vector2) -> void:
+	_regresando = true
+	_jugador.puede_moverse = false
+	var texto: String = MENSAJES_BORDE[_mensaje % MENSAJES_BORDE.size()]
+	_mensaje += 1
+	await HUD.dialogo([HUD.linea("Mateo", texto, "res://assets/retratos/mateo_normal.png", VOZ_MATEO)])
+	_jugador.puede_moverse = false
+	# Camina derecho hacia adentro (en un solo eje, para que use su animación de caminar).
+	if absf(normal.x) > absf(normal.y):
+		_jugador.caminar_solo = Vector2(signf(normal.x), 0.0)
+	else:
+		_jugador.caminar_solo = Vector2(0.0, signf(normal.y))
+	await get_tree().create_timer(PASOS_ATRAS / _jugador.velocidad).timeout
+	_jugador.caminar_solo = Vector2.ZERO
+	if not HUD.esta_en_dialogo():
+		_jugador.puede_moverse = true
+	_regresando = false

@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=25 format=3 uid="uid://cqf0h7cxawekp"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cqf0h7cxawekp"]
 
 [ext_resource type="Texture2D" uid="uid://2u4oeibtf8ch" path="res://assets/personajes/don_chente/idle_abajo.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://drtclfkeapyb1" path="res://assets/personajes/don_chente/idle_arriba.png" id="2"]
@@ -88,7 +88,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_abajo",
 "speed": 2.0
 }, {
@@ -99,7 +99,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_arriba",
 "speed": 2.0
 }, {
@@ -110,7 +110,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_lado",
 "speed": 2.0
 }, {
@@ -127,7 +127,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_10")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_abajo",
 "speed": 8.0
 }, {
@@ -144,7 +144,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_18")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_arriba",
 "speed": 8.0
 }, {
@@ -161,7 +161,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_14")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_lado",
 "speed": 8.0
 }]

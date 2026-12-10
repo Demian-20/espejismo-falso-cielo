@@ -1,14 +1,13 @@
-[gd_scene load_steps=20 format=3 uid="uid://cnfhfqg7uxlie"]
+[gd_scene load_steps=19 format=3 uid="uid://cnfhfqg7uxlie"]
 
 [ext_resource type="Texture2D" uid="uid://ewh25ywflytp" path="res://assets/plaza_zaragoza.jpg" id="1_sgq4k"]
 [ext_resource type="PackedScene" uid="uid://capg043u75iy1" path="res://scenes/jugador.tscn" id="2_k02xx"]
 [ext_resource type="PackedScene" uid="uid://cth66j3nsqmvo" path="res://scenes/nivel/colisiones.tscn" id="3_colis"]
-[ext_resource type="PackedScene" path="res://scenes/nivel/objetos.tscn" id="4_objet"]
+[ext_resource type="PackedScene" uid="uid://b0i40epl8nnm3" path="res://scenes/nivel/objetos.tscn" id="4_objet"]
 [ext_resource type="Script" path="res://scripts/objeto_examinable.gd" id="5_6tkgg"]
 [ext_resource type="PackedScene" uid="uid://demvgvmq8r87u" path="res://scenes/nivel/npcs.tscn" id="5_npcs"]
 [ext_resource type="Texture2D" uid="uid://w04dqs0awvot" path="res://assets/retratos/mateo_normal.png" id="6_5c2sa"]
 [ext_resource type="PackedScene" uid="uid://bs4kcg2cwhwky" path="res://scenes/npc.tscn" id="6_15mov"]
-[ext_resource type="PackedScene" uid="uid://dlgp2ah2gwsyp" path="res://scenes/nivel/callejon.tscn" id="6_calle"]
 [ext_resource type="Script" path="res://scripts/nivel/plaza.gd" id="7_plaza"]
 [ext_resource type="Script" path="res://scripts/don_chente.gd" id="7_yvigb"]
 [ext_resource type="SpriteFrames" uid="uid://cqf0h7cxawekp" path="res://assets/personajes/don_chente/don_chente.tres" id="8_y5gbm"]
@@ -35,6 +34,11 @@ z_index = -1
 texture = ExtResource("1_sgq4k")
 centered = false
 
+[node name="Sprite2D2" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("1_sgq4k")
+centered = false
+
 [node name="Colisiones" parent="." instance=ExtResource("3_colis")]
 visible = false
 
@@ -43,10 +47,66 @@ visible = false
 [node name="Quiosco" type="Node2D" parent="Objetos"]
 position = Vector2(1410, 780)
 script = ExtResource("5_6tkgg")
-texto_aviso = "Examinar Quisco"
+texto_aviso = "Examinar Quiosco"
 lineas = Array[String](["Es bonito para tomarte fotos, aunque me imagino que se hizo para eso no?"])
 retrato_mateo = ExtResource("6_5c2sa")
 tamano_caja = Vector2(340, 265)
+
+[node name="Palmera y jardin" type="Node2D" parent="Objetos"]
+position = Vector2(976, 426)
+script = ExtResource("5_6tkgg")
+texto_aviso = "Examinar Palmera y jardin"
+lineas = Array[String](["Las hojas apenas se mueven. Se siente ese bochorno pesado antes de que caiga la tarde."])
+retrato_mateo = ExtResource("6_5c2sa")
+tamano_caja = Vector2(190, 400)
+
+[node name="Palmera y jardin3" type="Node2D" parent="Objetos"]
+position = Vector2(1537, 341)
+script = ExtResource("5_6tkgg")
+texto_aviso = "Examinar Palmera y jardin"
+lineas = Array[String](["Las bancas de este lado están vacías. La mayoría de la gente ya va agarrando camino."])
+retrato_mateo = ExtResource("6_5c2sa")
+tamano_caja = Vector2(190, 400)
+
+[node name="Palmera y jardin2" type="Node2D" parent="Objetos"]
+position = Vector2(1199, 1366)
+script = ExtResource("5_6tkgg")
+texto_aviso = "Examinar Palmera y jardin"
+lineas = Array[String](["Al menos aquí se ve un poco de verde en medio de tanto cemento."])
+retrato_mateo = ExtResource("6_5c2sa")
+tamano_caja = Vector2(400, 200)
+
+[node name="Telefono publico" type="Node2D" parent="Objetos"]
+position = Vector2(936, 109)
+script = ExtResource("5_6tkgg")
+texto_aviso = "Examinar Teléfono"
+lineas = Array[String](["Hace años que nadie usa estos teléfonos públicos... aunque con la señal fallando por aquí, nunca se sabe."])
+retrato_mateo = ExtResource("6_5c2sa")
+tamano_caja = Vector2(80, 90)
+
+[node name="Bote de basura" type="Node2D" parent="Objetos"]
+position = Vector2(1766, 156)
+script = ExtResource("5_6tkgg")
+texto_aviso = "Examinar Bote"
+lineas = Array[String](["Puros vasos de raspado y volantes arrugados. Nada útil por aquí."])
+retrato_mateo = ExtResource("6_5c2sa")
+tamano_caja = Vector2(60, 60)
+
+[node name="Puerta de arriba" type="Node2D" parent="Objetos"]
+position = Vector2(1393, 66)
+script = ExtResource("5_6tkgg")
+texto_aviso = "Examinar Puerta"
+lineas = Array[String](["Está cerrada con llave desde adentro. No creo que quieran visitas a esta hora."])
+retrato_mateo = ExtResource("6_5c2sa")
+tamano_caja = Vector2(110, 100)
+
+[node name="Camioneta" type="Node2D" parent="Objetos"]
+position = Vector2(2118, 359)
+script = ExtResource("5_6tkgg")
+texto_aviso = "Examinar Camioneta"
+lineas = Array[String](["Una troca vieja estacionada junto a la banqueta. Se ve que lleva rato ahí sin moverse."])
+retrato_mateo = ExtResource("6_5c2sa")
+tamano_caja = Vector2(130, 240)
 
 [node name="Npcs" parent="." instance=ExtResource("5_npcs")]
 
@@ -94,9 +154,6 @@ frame_progress = 0.420972
 [node name="CollisionShape2D" parent="Npcs/DonaCarmen" index="1"]
 position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_tb7ld")
-
-[node name="Callejon" parent="." instance=ExtResource("6_calle")]
-position = Vector2(110, -3)
 
 [node name="Jugador" parent="." instance=ExtResource("2_k02xx")]
 position = Vector2(989, 694)

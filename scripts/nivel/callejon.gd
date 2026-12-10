@@ -16,6 +16,8 @@ const RETRATO_CHENTE_HIBRIDO_SONRIENDO := "res://assets/retratos/don_chente_hibr
 const IMG_SOMBRA_NARCO := preload("res://assets/intro/sombra_narco.jpg")
 const IMG_NARCO_DESAPARECE := preload("res://assets/intro/narco_desaparece.jpg")
 const ESCENA_JUGADOR := preload("res://scenes/jugador.tscn")
+## Primera escena del Acto 1; se llega desde los resultados del prólogo (#80).
+const ESCENA_ACTO_1 := "res://scenes/nivel/acto_1_mananera.tscn"
 const VOZ_CHENTE := 0.85
 const VOZ_MATEO := 0.98
 const VOZ_NARCO := 0.7
@@ -33,7 +35,7 @@ var _inicio_persecucion_jugador: Vector2
 var _inicio_persecucion_narco: Vector2
 var _velo: ColorRect
 
-@onready var entrada: Interactuable = $Entrada
+@onready var entrada: Interactuable = get_node_or_null("Entrada") as Interactuable
 @onready var zona: Node2D = $Zona
 @onready var narco: Narco = $Zona/Narco
 @onready var navegacion: NavigationRegion2D = $Zona/Navegacion
@@ -43,7 +45,8 @@ var _velo: ColorRect
 
 
 func _ready() -> void:
-	entrada.receptor = self
+	if entrada != null:
+		entrada.receptor = self
 	_actualizar_entrada(GameState.etapa_prologo)
 	GameState.etapa_cambio.connect(_actualizar_entrada)
 	encuentro.body_entered.connect(_al_entrar_encuentro)
@@ -70,7 +73,8 @@ func interactuar() -> void:
 	if jugador == null:
 		return
 	fase = Fase.ENTRANDO
-	entrada.activo = false
+	if entrada != null:
+		entrada.activo = false
 	jugador.puede_moverse = false
 	await _fundido(1.0, 0.6)
 	jugador.global_position = inicio_jugador.global_position
@@ -82,7 +86,8 @@ func interactuar() -> void:
 
 
 func _actualizar_entrada(etapa: int) -> void:
-	entrada.activo = fase == Fase.AFUERA and etapa >= GameState.Etapa.NOCHE
+	if entrada != null:
+		entrada.activo = fase == Fase.AFUERA and etapa >= GameState.Etapa.NOCHE
 
 
 func _al_entrar_encuentro(cuerpo: Node2D) -> void:
@@ -180,7 +185,8 @@ func _iniciar_solo() -> void:
 	# Reintentar, así se puede cambiar la decisión (#59).
 	Audio.musica("plaza_noche")
 	fase = Fase.ENTRANDO
-	entrada.activo = false
+	if entrada != null:
+		entrada.activo = false
 	_velo.color.a = 1.0
 	await get_tree().physics_frame
 	await _fundido(0.0, 0.7)
@@ -260,8 +266,10 @@ func _desenlace_prologo() -> void:
 		await _mostrar_fin_prologo()
 		# Después de "FIN DEL PRÓLOGO" se muestran los resultados (puntaje y rango) para
 		# que haya forma de seguir y regresar al menú (#59).
+		if not is_inside_tree():
+			return
 		await get_tree().create_timer(2.5).timeout
-		HUD.mostrar_resultados()
+		HUD.mostrar_resultados(ESCENA_ACTO_1, "Continuar al Acto 1")
 	else:
 		await HUD.dialogo([
 			HUD.linea("Narco", "Hasta aquí llegaste, morro. Nadie te mandó a meterte donde no te llaman.", RETRATO_NARCO_ENOJADO, VOZ_NARCO),
@@ -313,6 +321,20 @@ func _mostrar_fin_prologo() -> void:
 	var tween := create_tween()
 	tween.tween_property(texto, "modulate:a", 1.0, 1.0)
 	await tween.finished
+
+	await get_tree().create_timer(2.0).timeout
+
+	var tween_salida := create_tween()
+	tween_salida.tween_property(texto, "modulate:a", 0.0, 0.8)
+	await tween_salida.finished
+
+	for ruta in [
+		"res://scenes/nivel/acto_1_mananera.tscn",
+		"res://scenes/acto_1_mananera.tscn",
+	]:
+		if ResourceLoader.exists(ruta):
+			get_tree().change_scene_to_file(ruta)
+			return
 
 
 func _hornear_navegacion() -> void:
