@@ -266,6 +266,8 @@ func _desenlace_prologo() -> void:
 		await _mostrar_fin_prologo()
 		# Después de "FIN DEL PRÓLOGO" se muestran los resultados (puntaje y rango) para
 		# que haya forma de seguir y regresar al menú (#59).
+		if not is_inside_tree():
+			return
 		await get_tree().create_timer(2.5).timeout
 		HUD.mostrar_resultados(ESCENA_ACTO_1, "Continuar al Acto 1")
 	else:
@@ -319,6 +321,20 @@ func _mostrar_fin_prologo() -> void:
 	var tween := create_tween()
 	tween.tween_property(texto, "modulate:a", 1.0, 1.0)
 	await tween.finished
+
+	await get_tree().create_timer(2.0).timeout
+
+	var tween_salida := create_tween()
+	tween_salida.tween_property(texto, "modulate:a", 0.0, 0.8)
+	await tween_salida.finished
+
+	for ruta in [
+		"res://scenes/nivel/acto_1_mananera.tscn",
+		"res://scenes/acto_1_mananera.tscn",
+	]:
+		if ResourceLoader.exists(ruta):
+			get_tree().change_scene_to_file(ruta)
+			return
 
 
 func _hornear_navegacion() -> void:
