@@ -7,6 +7,9 @@ const CUADRO_DEL_GOLPE: int = 3
 
 ## En false el jugador no se mueve (por ejemplo, mientras hay un diálogo abierto).
 var puede_moverse: bool = true
+## Mientras no puede moverse, camina solo en esta dirección (por ejemplo, para regresarse
+## de la orilla de la plaza). En Vector2.ZERO se queda quieto.
+var caminar_solo: Vector2 = Vector2.ZERO
 ## En true camina con el hacha en la mano y puede usar golpear_con_hacha() (#86).
 var con_hacha: bool = false:
 	set(valor):
@@ -31,6 +34,8 @@ func _physics_process(_delta: float) -> void:
 	var direccion: Vector2 = Vector2.ZERO
 	if puede_moverse:
 		direccion = _obtener_direccion_input()
+	elif caminar_solo != Vector2.ZERO:
+		direccion = caminar_solo
 	mover(direccion)
 
 
