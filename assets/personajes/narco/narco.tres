@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=51 format=3 uid="uid://cc7u5kexlkrsx"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cc7u5kexlkrsx"]
 
 [ext_resource type="Texture2D" uid="uid://42ajji8crdxv" path="res://assets/personajes/narco/idle_abajo.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://bh4esv56r47j6" path="res://assets/personajes/narco/idle_arriba.png" id="2"]
@@ -192,7 +192,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_38")
 }],
-"loop": false,
+"loop": 0,
 "name": &"disparo_abajo",
 "speed": 12.0
 }, {
@@ -209,7 +209,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_42")
 }],
-"loop": false,
+"loop": 0,
 "name": &"disparo_arriba",
 "speed": 12.0
 }, {
@@ -226,7 +226,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_34")
 }],
-"loop": false,
+"loop": 0,
 "name": &"disparo_lado",
 "speed": 12.0
 }, {
@@ -237,7 +237,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_abajo",
 "speed": 2.0
 }, {
@@ -248,7 +248,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_arriba",
 "speed": 2.0
 }, {
@@ -259,7 +259,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle_lado",
 "speed": 2.0
 }, {
@@ -276,7 +276,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_26")
 }],
-"loop": true,
+"loop": 1,
 "name": &"pistola_abajo",
 "speed": 8.0
 }, {
@@ -293,7 +293,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_30")
 }],
-"loop": true,
+"loop": 1,
 "name": &"pistola_arriba",
 "speed": 8.0
 }, {
@@ -310,7 +310,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_22")
 }],
-"loop": true,
+"loop": 1,
 "name": &"pistola_lado",
 "speed": 8.0
 }, {
@@ -327,7 +327,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_10")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_abajo",
 "speed": 8.0
 }, {
@@ -344,7 +344,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_18")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_arriba",
 "speed": 8.0
 }, {
@@ -361,7 +361,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_14")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk_lado",
 "speed": 8.0
 }]
