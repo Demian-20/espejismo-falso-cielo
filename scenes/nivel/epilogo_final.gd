@@ -224,51 +224,96 @@ func _ejecutar_epilogo() -> void:
 
 
 func _mostrar_creditos() -> void:
+	_saltando_creditos = false
 	await _fundido(1.0, 1.2)
 	_imagen.visible = false
 	_titulo.visible = false
 	_velo.modulate.a = 0.0
 
-	var texto_creditos := """
-ESPEJISMO: FALSO CIELO
-
-
-— EQUIPO DE DESARROLLO —
-
-Demian Leonardo Soto Guerrero
-Filiberto Sañudo
-José Luis Germán Labandera
-
-
-— UNIVERSIDAD TECNOLÓGICA DE HERMOSILLO —
-
-Creación de Videojuegos
-Prof. M.C. Iván Rogelio Chenoweth Chenoweth
-
-
-— GRACIAS POR JUGAR —
-
-"Mientras alguien los nombre,
-ningún espejo podrá borrarlos."
-
-
-Hermosillo, Sonora · 2026
-"""
+	var ancho: float = get_viewport_rect().size.x
+	var alto: float = get_viewport_rect().size.y
 
 	var contenedor := Control.new()
 	contenedor.set_anchors_preset(Control.PRESET_FULL_RECT)
 	contenedor.clip_contents = true
 	add_child(contenedor)
 
-	var etiqueta := Label.new()
-	etiqueta.text = texto_creditos
-	etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	etiqueta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	etiqueta.add_theme_font_size_override("font_size", 28)
-	etiqueta.add_theme_color_override("font_color", Color.WHITE)
-	etiqueta.size = Vector2(get_viewport_rect().size.x, 1200)
-	etiqueta.position = Vector2(0, get_viewport_rect().size.y + 40)
-	contenedor.add_child(etiqueta)
+	var bloque := VBoxContainer.new()
+	bloque.custom_minimum_size.x = ancho
+	bloque.alignment = BoxContainer.ALIGNMENT_CENTER
+	bloque.add_theme_constant_override("separation", 28)
+	contenedor.add_child(bloque)
+
+	var crear_texto := func(texto: String, tamano: int, color: Color = Color.WHITE) -> Label:
+		var lbl := Label.new()
+		lbl.text = texto
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.custom_minimum_size.x = ancho - 120.0
+		lbl.add_theme_font_size_override("font_size", tamano)
+		lbl.add_theme_color_override("font_color", color)
+		return lbl
+
+	bloque.add_child(crear_texto.call("ESPEJISMO: FALSO CIELO", 42, Color(0.95, 0.82, 0.45)))
+	bloque.add_child(crear_texto.call("\n— EQUIPO DE DESARROLLO —", 24, Color(0.85, 0.87, 0.92)))
+
+	var fila_equipo := HBoxContainer.new()
+	fila_equipo.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila_equipo.add_theme_constant_override("separation", 48)
+	bloque.add_child(fila_equipo)
+
+	var equipo := [
+		{
+			"nombre": "Demian Leonardo\nSoto Guerrero",
+			"rol": "Narrativa, Actos 1–3,\nEpílogo y Arte",
+			"ruta": "res://assets/creditos/demian.png",
+		},
+		{
+			"nombre": "Filiberto\nSañudo",
+			"rol": "UI/HUD, GameState,\nAudio Web y QA",
+			"ruta": "res://assets/creditos/filiberto.png",
+		},
+		{
+			"nombre": "José Luis Germán\nLabandera",
+			"rol": "Motor 2D, Escenas\ny Empaque",
+			"ruta": "res://assets/creditos/german.png",
+		},
+	]
+
+	for miembro in equipo:
+		var tarjeta := VBoxContainer.new()
+		tarjeta.alignment = BoxContainer.ALIGNMENT_CENTER
+		tarjeta.add_theme_constant_override("separation", 10)
+
+		var foto := TextureRect.new()
+		foto.custom_minimum_size = Vector2(150, 185)
+		foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if ResourceLoader.exists(miembro["ruta"]):
+			foto.texture = load(miembro["ruta"])
+		tarjeta.add_child(foto)
+
+		var lbl_nombre := Label.new()
+		lbl_nombre.text = miembro["nombre"]
+		lbl_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl_nombre.add_theme_font_size_override("font_size", 20)
+		lbl_nombre.add_theme_color_override("font_color", Color.WHITE)
+		tarjeta.add_child(lbl_nombre)
+
+		var lbl_rol := Label.new()
+		lbl_rol.text = miembro["rol"]
+		lbl_rol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl_rol.add_theme_font_size_override("font_size", 15)
+		lbl_rol.add_theme_color_override("font_color", Color(0.75, 0.78, 0.85))
+		tarjeta.add_child(lbl_rol)
+
+		fila_equipo.add_child(tarjeta)
+
+	bloque.add_child(crear_texto.call("\n— UNIVERSIDAD TECNOLÓGICA DE HERMOSILLO —", 24, Color(0.95, 0.82, 0.45)))
+	bloque.add_child(crear_texto.call("Creación de Videojuegos\nProf. M.C. Iván Rogelio Chenoweth Chenoweth", 24, Color.WHITE))
+	bloque.add_child(crear_texto.call("\n— GRACIAS POR JUGAR —", 26, Color(0.95, 0.82, 0.45)))
+	bloque.add_child(crear_texto.call("\"Mientras alguien los nombre,\nningún espejo podrá borrarlos.\"", 24, Color(0.88, 0.9, 0.95)))
+	bloque.add_child(crear_texto.call("\nHermosillo, Sonora · 2026", 22, Color(0.75, 0.78, 0.85)))
 
 	var aviso := Label.new()
 	aviso.text = "[Esc / Espacio] Volver al menú"
@@ -282,9 +327,13 @@ Hermosillo, Sonora · 2026
 	aviso.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8, 0.75))
 	add_child(aviso)
 
-	var destino_y: float = -etiqueta.size.y - 60.0
+	await get_tree().process_frame
+	bloque.position = Vector2(0, alto + 40.0)
+	var alto_total: float = maxf(bloque.size.y, bloque.get_combined_minimum_size().y)
+	var destino_y: float = -alto_total - 80.0
+
 	var t := create_tween()
-	t.tween_property(etiqueta, "position:y", destino_y, 34.0)
+	t.tween_property(bloque, "position:y", destino_y, 36.0)
 
 	while t.is_running() and not _saltando_creditos:
 		await get_tree().process_frame
