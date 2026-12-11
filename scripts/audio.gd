@@ -12,7 +12,12 @@ extends Node
 ##
 ## Efectos en assets/audio/sfx/: paso, letra, seleccionar, confirmar, evidencia, monedas,
 ## dano, game_over, disparo, vibracion, notificacion, sirena_lejana.
-## Ambientes en bucle en assets/audio/ambiente/: plaza_tarde, plaza_noche, tension, motor_ralenti.
+## Ambientes en bucle en assets/audio/ambiente/: menu, plaza_tarde, plaza_noche, tension, motor_ralenti.
+##
+## Cada escena pone su ambiente al empezar y el cambio se hace con un fundido (#54):
+##   menú principal -> "menu", intro y plaza de tarde -> "plaza_tarde",
+##   noche -> "plaza_noche", persecución -> "tension". Los volúmenes de Configuración
+##   se aplican a los buses Musica y Efectos, así que valen para todas las pistas.
 
 ## Se emite cada vez que suena un efecto (útil para depurar).
 signal sonido_reproducido(nombre: String)

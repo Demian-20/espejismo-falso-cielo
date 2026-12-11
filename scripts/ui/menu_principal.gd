@@ -1,5 +1,6 @@
 extends Control
-## Menú principal (issue #28): Nueva partida, Cargar partida, Configuración y Salir.
+## Menú principal (issue #28): Nueva partida, Cargar partida, Cómo jugar, Configuración,
+## Créditos (#64) y Salir.
 ## Es la escena principal del proyecto. La interfaz se arma en código con EstiloUI,
 ## igual que el resto de la UI.
 
@@ -10,6 +11,8 @@ const VERSION := "v0.2.0-beta"
 var _principal: VBoxContainer
 var _configuracion: PanelContainer
 var _como_jugar: PanelComoJugar
+var _creditos: PanelCreditos
+var _boton_creditos: Button
 var _boton_ayuda: Button
 var _nueva: Button
 var _cargar: Button
@@ -27,12 +30,13 @@ var _saliendo: bool = false
 func _ready() -> void:
 	get_tree().paused = false
 	HUD.salir_del_juego()
-	Audio.musica("plaza_tarde")
+	Audio.musica("menu")
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_armar_fondo()
 	_armar_principal()
 	_armar_configuracion()
 	_armar_como_jugar()
+	_armar_creditos()
 	_telon = ColorRect.new()
 	_telon.color = Color(0, 0, 0, 1)
 	_telon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,6 +55,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif atras and _como_jugar.visible:
 		get_viewport().set_input_as_handled()
 		_como_jugar.cerrar()
+	elif atras and _creditos.visible:
+		get_viewport().set_input_as_handled()
+		_creditos.cerrar()
 
 
 func _armar_fondo() -> void:
@@ -111,12 +118,14 @@ func _armar_principal() -> void:
 	_detalle_cargar = EstiloUI.etiqueta("", 13, EstiloUI.TENUE)
 	_boton_ayuda = _boton("Cómo jugar", _mostrar_como_jugar)
 	_ajustes = _boton("Configuración", _mostrar_configuracion)
+	_boton_creditos = _boton("Créditos", _mostrar_creditos)
 	_salir = _boton("Salir", _al_salir)
 	_principal.add_child(_nueva)
 	_principal.add_child(_cargar)
 	_principal.add_child(_detalle_cargar)
 	_principal.add_child(_boton_ayuda)
 	_principal.add_child(_ajustes)
+	_principal.add_child(_boton_creditos)
 	_principal.add_child(_salir)
 	# En la web no se puede cerrar la pestaña desde el juego.
 	_salir.visible = not OS.has_feature("web")
@@ -170,6 +179,22 @@ func _armar_como_jugar() -> void:
 	_como_jugar.visible = false
 	_como_jugar.cerrado.connect(_mostrar_principal)
 	centro.add_child(_como_jugar)
+
+
+func _armar_creditos() -> void:
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(centro)
+	_creditos = PanelCreditos.new()
+	_creditos.visible = false
+	_creditos.cerrado.connect(_mostrar_principal)
+	centro.add_child(_creditos)
+
+
+func _mostrar_creditos() -> void:
+	_principal.visible = false
+	_creditos.abrir()
 
 
 func _mostrar_como_jugar() -> void:

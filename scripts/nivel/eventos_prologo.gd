@@ -40,7 +40,9 @@ var _encuentro_activo: bool = false
 var _anocheciendo: bool = false
 var _desenlace_activo: bool = false
 
-@onready var disparador: Area2D = $DisparadorChente
+## Disparador viejo de la calle. Ya no se usa: el encuentro lo hace la cinemática de
+## Don Chente (#56). Se deja opcional por si el nodo todavía existe en la escena.
+@onready var disparador: Area2D = get_node_or_null("DisparadorChente") as Area2D
 
 
 func _ready() -> void:
@@ -52,7 +54,8 @@ func _ready() -> void:
 	_luz.color = COLOR_DIA
 	add_child(_luz)
 	_crear_velo()
-	disparador.body_entered.connect(_al_cruzar)
+	if disparador != null:
+		disparador.monitoring = false
 	if _chente != null and _chente.has_signal("decision_tomada"):
 		_chente.decision_tomada.connect(_al_decidir)
 	if _callejon != null and _callejon.has_signal("mateo_acorralado"):

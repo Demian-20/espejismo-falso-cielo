@@ -1,24 +1,14 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=6 format=3 uid="uid://b0i40epl8nnm3"]
 
 [ext_resource type="Script" path="res://scripts/nivel/eventos_prologo.gd" id="1_eventos"]
 [ext_resource type="Script" path="res://scripts/nivel/pista.gd" id="2_pista"]
-[ext_resource type="Texture2D" path="res://assets/pistas/volante.png" id="3_volante"]
-[ext_resource type="Texture2D" path="res://assets/pistas/casquillo.png" id="4_casquillo"]
-[ext_resource type="Texture2D" path="res://assets/pistas/nota.png" id="5_nota"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_cruce"]
-size = Vector2(16, 1530)
+[ext_resource type="Texture2D" uid="uid://cmr0a8prnrkld" path="res://assets/pistas/volante.png" id="3_volante"]
+[ext_resource type="Texture2D" uid="uid://e5aop1qbp4bu" path="res://assets/pistas/casquillo.png" id="4_casquillo"]
+[ext_resource type="Texture2D" uid="uid://b2p6klanstxva" path="res://assets/pistas/nota.png" id="5_nota"]
 
 [node name="Objetos" type="Node2D"]
 y_sort_enabled = true
 script = ExtResource("1_eventos")
-
-[node name="DisparadorChente" type="Area2D" parent="."]
-position = Vector2(2076, 765)
-collision_layer = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DisparadorChente"]
-shape = SubResource("RectangleShape2D_cruce")
 
 [node name="Pistas" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -29,6 +19,8 @@ script = ExtResource("2_pista")
 evidencia = "Volante del callejón"
 textura = ExtResource("3_volante")
 pensamiento = "Un volante de \"SE BUSCA\" pegado en la banca... es el mismo muchacho de la ficha. Dice que lo vieron por última vez cerca del callejón de atrás."
+requiere_evidencia = "Ficha de Búsqueda de Doña Carmen"
+pensamiento_alterno = "Un volante de \"SE BUSCA\" pegado en la banca. Alguien está buscando a este muchacho... dice que lo vieron por última vez cerca del callejón de atrás."
 
 [node name="Nota" type="Node2D" parent="Pistas"]
 position = Vector2(2140, 1300)

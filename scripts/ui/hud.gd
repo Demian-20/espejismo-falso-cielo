@@ -55,6 +55,7 @@ func _ready() -> void:
 	add_child(game_over)
 	resultados = PantallaResultados.new()
 	resultados.menu_presionado.connect(salir)
+	resultados.continuar_presionado.connect(_continuar_a)
 	add_child(resultados)
 
 
@@ -151,8 +152,13 @@ func reintentar() -> void:
 	game_over.visible = false
 	reiniciar_interfaz()
 	get_tree().paused = false
+	var escena := GameState.escena_punto_control()
 	GameState.cargar_punto_control()
-	get_tree().reload_current_scene()
+	var actual := get_tree().current_scene
+	if escena != "" and actual != null and escena != actual.scene_file_path:
+		get_tree().change_scene_to_file(escena)
+	else:
+		get_tree().reload_current_scene()
 
 
 ## Regresa al menú principal (desde la pausa o el Game Over).
@@ -169,7 +175,7 @@ func guardar() -> void:
 	if escena != null:
 		jugador = escena.get_node_or_null("Jugador") as Node2D
 	if not GameState.puede_guardar():
-		menu_pausa.mostrar_mensaje("Solo se puede guardar de tarde, mientras exploras la plaza.")
+		menu_pausa.mostrar_mensaje("Solo se puede guardar de tarde en la plaza, o en la libreta del cuarto de Mateo.")
 		return
 	if jugador == null:
 		menu_pausa.mostrar_mensaje("Aquí no se puede guardar.")
@@ -180,11 +186,28 @@ func guardar() -> void:
 		menu_pausa.mostrar_mensaje("No se pudo guardar la partida.")
 
 
-## Muestra la pantalla de "Fin del prólogo" con el puntaje y el desglose.
-func mostrar_resultados() -> void:
+## Muestra la pantalla de "Fin del prólogo" con el puntaje y el desglose. Con
+## `escena_siguiente` agrega un botón para seguir a esa escena (#80).
+func mostrar_resultados(escena_siguiente: String = "", texto_siguiente: String = "Continuar") -> void:
 	reiniciar_interfaz()
 	mostrar_marcador(false)
-	resultados.mostrar()
+	resultados.mostrar(escena_siguiente, texto_siguiente)
+
+
+## Cierra los resultados y sigue a la siguiente escena sin salir del juego.
+func _continuar_a(escena: String) -> void:
+	get_tree().paused = false
+	resultados.visible = false
+	reiniciar_interfaz()
+	get_tree().change_scene_to_file(escena)
+
+
+## Resultados al terminar un nivel (#77). Ver PantallaResultados.mostrar_nivel().
+func mostrar_resultados_nivel(titulo: String, subtitulo: String, filas: Array, resumen: String, maximo: int,
+		escena_siguiente: String = "", texto_siguiente: String = "Continuar") -> void:
+	reiniciar_interfaz()
+	mostrar_marcador(false)
+	resultados.mostrar_nivel(titulo, subtitulo, filas, resumen, maximo, escena_siguiente, texto_siguiente)
 
 
 ## La llama el menú principal: cierra todo lo del juego y oculta el marcador.

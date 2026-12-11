@@ -192,3 +192,110 @@ guardar('tension', bucle(latido + cuerdas + 0.3 * viento), -7, 'ambiente')
 
 motor = lowpass(tono(32 + 1.5 * np.sin(2 * np.pi * 0.4 * T), L + 1, 'saw') + 0.4 * ruido(L + 1), 350) * (0.8 + 0.2 * np.sin(2 * np.pi * 9.6 * T))
 guardar('motor_ralenti', bucle(motor), -12, 'ambiente')
+
+
+# ---------------- tema del menú (#54) ----------------
+# Guitarra punteada (Karplus-Strong) en arpegios, con progresión andaluza en La menor
+# (Am - G - F - E) a 72 BPM, bajo, un pad suave y viento del desierto. Dura 4 compases
+# (unos 13.3 s) y se repite sin corte.
+
+def cuerda(f, seg, brillo=0.5, caida=0.996):
+    """Nota de guitarra con el algoritmo de Karplus-Strong."""
+    n = int(SR * seg)
+    periodo = max(2, int(SR / f))
+    buf = rng.uniform(-1, 1, periodo) * 0.5
+    buf = lowpass(buf, 2000 + 4000 * brillo)
+    y = np.empty(n)
+    for i in range(n):
+        j = i % periodo
+        y[i] = buf[j]
+        buf[j] = caida * 0.5 * (buf[j] + buf[(j + 1) % periodo])
+    return y * env(n, 0.002, seg * 0.45)
+
+
+def nota(nombre):
+    """'A3' -> frecuencia en Hz."""
+    orden = {'C': -9, 'D': -7, 'E': -5, 'F': -4, 'G': -2, 'A': 0, 'B': 2}
+    semis = orden[nombre[0]] + (1 if '#' in nombre else 0)
+    octava = int(nombre[-1])
+    return 440.0 * 2 ** ((semis + 12 * (octava - 4)) / 12)
+
+
+TIEMPO = 60.0 / 72.0
+COMPAS = 4 * TIEMPO
+L_MENU = 4 * COMPAS
+acordes = [
+    ('A2', ['A3', 'E4', 'A4', 'C5', 'E5', 'C5', 'A4', 'E4']),
+    ('G2', ['G3', 'D4', 'G4', 'B4', 'D5', 'B4', 'G4', 'D4']),
+    ('F2', ['F3', 'C4', 'F4', 'A4', 'C5', 'A4', 'F4', 'C4']),
+    ('E2', ['E3', 'B3', 'E4', 'G#4', 'B4', 'G#4', 'E4', 'B3']),
+]
+total = int(SR * (L_MENU + 1.0))
+guitarra = np.zeros(total)
+bajo = np.zeros(total)
+pad = np.zeros(total)
+for k, (raiz, arpegio) in enumerate(acordes):
+    inicio = k * COMPAS
+    for i, n in enumerate(arpegio):
+        p = int(SR * (inicio + i * TIEMPO / 2))
+        s = cuerda(nota(n), 1.6, brillo=0.45 if i % 2 else 0.6) * (0.9 if i == 0 else 0.6)
+        fin = min(total, p + len(s))
+        guitarra[p:fin] += s[:fin - p]
+    for b in (0, 2):
+        p = int(SR * (inicio + b * TIEMPO))
+        s = cuerda(nota(raiz), 2.2, brillo=0.2, caida=0.998) * 0.9
+        fin = min(total, p + len(s))
+        bajo[p:fin] += s[:fin - p]
+    m = int(SR * COMPAS)
+    p = int(SR * inicio)
+    notas_pad = [nota(arpegio[0]) / 2, nota(arpegio[1]) / 2, nota(arpegio[3]) / 2]
+    acorde = sum(tono(f, COMPAS, 'tri') for f in notas_pad) * 0.06
+    acorde *= np.minimum(1, np.minimum(np.arange(m) / (SR * 0.6), (m - np.arange(m)) / (SR * 0.6)))
+    pad[p:p + m] += acorde[:max(0, min(m, total - p))]
+T_MENU = t(L_MENU + 1.0)
+viento_menu = lowpass(lowpass(ruido(L_MENU + 1.0), 400), 400) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * T_MENU) ** 2) * 0.5
+mezcla = lowpass(guitarra, 5000) * 0.8 + lowpass(bajo, 600) * 0.7 + lowpass(pad, 900) + viento_menu
+guardar('menu', bucle(mezcla, cruce=1.0), -8, 'ambiente')
+
+# ---------- Nivel 1: el Archivo (#77) ----------
+# Candado: dos clics metálicos cortos, como al girar una rueda del candado.
+def clic(seg=0.05, f=3200):
+    n = int(SR * seg)
+    golpe = highpass(ruido(seg), 1800) * env(n, 0.001, 0.03)
+    metal = tono(f, seg) * env(n, 0.001, 0.02) * 0.4
+    return golpe + metal
+
+candado = np.zeros(int(SR * 0.22))
+for inicio, f in ((0.0, 3200), (0.09, 2600)):
+    s = clic(0.06, f)
+    p = int(SR * inicio)
+    candado[p:p + len(s)] += s
+guardar('candado', candado, -8)
+
+# Alarma: zumbador de dos tonos, tres pulsos, para la combinación incorrecta.
+pulsos = []
+for k in range(3):
+    f = 880 if k % 2 == 0 else 660
+    s = tono(f, 0.22, 'square') * 0.5 + tono(f / 2, 0.22, 'square') * 0.3
+    s *= env(len(s), 0.005, 0.6)
+    pulsos.append(np.concatenate([lowpass(s, 3500), np.zeros(int(SR * 0.06))]))
+guardar('alarma', np.concatenate(pulsos), -6)
+
+# ---------- Nivel 2: la bodega (#86) ----------
+# Hachazo: golpe seco y grave contra la madera, con un chasquido al principio.
+d = 0.28
+n = int(SR * d)
+golpe = tono(150 * np.exp(-t(d) * 9) + 60, d) * env(n, 0.001, 0.06)
+chasquido = highpass(ruido(d), 900) * env(n, 0.001, 0.018)
+madera = tono(420, d, 'tri') * env(n, 0.001, 0.03) * 0.4
+guardar('hachazo', lowpass(golpe + 0.7 * chasquido + madera, 5000), -4)
+
+# Tabla rota: varios crujidos seguidos y los pedazos que caen.
+d = 0.7
+rota = np.zeros(int(SR * d))
+for inicio, fuerza in ((0.0, 1.0), (0.05, 0.7), (0.11, 0.8), (0.24, 0.4), (0.33, 0.3), (0.45, 0.2)):
+    s = (highpass(ruido(0.12), 600) * env(int(SR * 0.12), 0.001, 0.025)
+         + tono(260 - 200 * inicio, 0.12, 'tri') * env(int(SR * 0.12), 0.001, 0.03)) * fuerza
+    p = int(SR * inicio)
+    rota[p:p + len(s)] += s
+guardar('tabla_rota', lowpass(rota, 4500), -4)
