@@ -58,7 +58,8 @@ Profesor: M.C. Iván Rogelio Chenoweth Chenoweth.
 
 ### 2. Descargar ejecutable para Windows
 1. Ir a la sección de [Releases (`v1.0.0`)](https://github.com/Demian-20/espejismo-falso-cielo/releases).
-2. Descargar el archivo `.zip`, descomprimir todo en una misma carpeta y ejecutar `EspejismoFalsoCielo.exe`.
+2. Descargar `Espejismo-Windows.zip`, descomprimirlo y abrir `Espejismo.exe` dentro de la carpeta `Espejismo` (Windows 10/11, 64 bits).
+3. Si Windows SmartScreen avisa que la aplicación no es reconocida, elegir **Más información** y luego **Ejecutar de todas formas**.
 
 ### 3. Ejecutar desde código fuente (Godot 4.3)
 1. Instalar [Godot 4.3 o superior](https://godotengine.org/download) (versión estándar, no la de .NET).
@@ -84,6 +85,7 @@ Profesor: M.C. Iván Rogelio Chenoweth Chenoweth.
 
 - **[Manual de usuario](docs/manual-usuario.md):** controles, objetivo, puntaje, vidas, guardado y problemas comunes.
 - **[Reporte de pruebas de la beta](docs/reporte-pruebas-beta.md):** casos de prueba, resultados y bugs encontrados.
+- **[CHANGELOG](CHANGELOG.md):** cambios de la `v0.2.0-beta` a la `v1.0.0`.
 - **Tablero del proyecto:** las tareas se organizan como tarjetas en [GitHub Projects](https://github.com/users/Demian-20/projects/1/views/1), a partir de los [issues del repositorio](https://github.com/Demian-20/espejismo-falso-cielo/issues).
 
 ## Publicación
