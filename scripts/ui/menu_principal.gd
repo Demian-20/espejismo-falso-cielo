@@ -6,7 +6,7 @@ extends Control
 
 const ESCENA_INTRO := "res://scenes/intro.tscn"
 const FONDO := preload("res://assets/intro/01_hermosillo_atardecer.jpg")
-const VERSION := "v0.2.0-beta"
+const VERSION := "v1.0.0"
 
 var _principal: VBoxContainer
 var _configuracion: PanelContainer
@@ -108,7 +108,7 @@ func _armar_principal() -> void:
 	subtitulo.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
 	subtitulo.add_theme_constant_override("outline_size", 6)
 	_principal.add_child(subtitulo)
-	var capitulo := EstiloUI.etiqueta("Prólogo: Plaza Zaragoza, Hermosillo", 16, EstiloUI.TENUE)
+	var capitulo := EstiloUI.etiqueta("Un thriller de investigación en Hermosillo, Sonora", 16, EstiloUI.TENUE)
 	_principal.add_child(capitulo)
 	var espacio := Control.new()
 	espacio.custom_minimum_size = Vector2(0, 28)
